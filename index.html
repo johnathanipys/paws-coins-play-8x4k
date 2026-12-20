@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=5.2">
 <link rel="icon" type="image/png" href="apple-touch-icon.png?v=5.2">
 <link rel="manifest" href="manifest.json?v=5.2">
-<title>貓爪推銀機 v5.4 Gemini 銀仔版</title>
+<title>貓爪推銀機 v5.5 水晶彩球版</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
 html,body{width:100%;height:100%;height:100dvh;background:#180f09;font-family:"PingFang HK","Hiragino Sans","Helvetica Neue",sans-serif;color:#3d2616;display:flex;justify-content:center;align-items:center;overflow:hidden}
@@ -178,7 +178,7 @@ canvas#qWheel,canvas#cWheel{display:block;width:254px;height:254px}
 <div class="phone" id="phone">
   <div class="hud">
     <div class="hud-row">
-      <div class="title">🐾 貓爪推銀機 <small>v5.4 Gemini 銀仔</small></div>
+      <div class="title">🐾 貓爪推銀機 <small>v5.5 水晶彩球</small></div>
       <div style="display:flex;gap:4px">
         <button class="hbtn on" id="btnSound">🔊</button>
         <button class="hbtn" id="btnBook">📖 寶物 <span id="bookCnt">0/6</span></button>
@@ -564,6 +564,8 @@ SLOT_ICONS.forEach(s => preloadImg('slot_' + s.id, s.img));
   'sprites/toy_mouse.png?v=5.2'
 ].forEach((src, idx) => preloadImg('extra_' + idx, src));
 preloadImg('coin_silver_paw', 'sprites/coin_silver_paw.png?v=5.4');
+const BALL_KEYS = ['red', 'gold', 'blue', 'green'];
+BALL_KEYS.forEach(k => preloadImg('ball_' + k, `sprites/ball_${k}.png?v=5.5`));
 
 const SAVE_KEY = 'paws_coins_proto_save_v5';
 let state, banTimer = null, conradTimer = null, holdActive = false, holdX = 211, holdAcc = 0, saveAcc = 0;
@@ -663,7 +665,7 @@ function seedTable() {
       state.maxLayerSeen = 2;
     }
   });
-  state.items.push({type:'ball', tier:'lower', x:218, y:432, vx:0, vy:0, z:0, vz:0, r:CFG.BALL_R, color:'#e74c3c', layer:0, dropping:false});
+  state.items.push({type:'ball', tier:'lower', x:218, y:432, vx:0, vy:0, z:0, vz:0, r:CFG.BALL_R, ballKey:'red', color:'#e74c3c', layer:0, dropping:false});
   state.items.push({type:'card', tier:'lower', x:126, y:408, vx:0, vy:0, z:0, vz:0, r:CFG.CARD_R, layer:0, treasureId:'cat_tree', dropping:false});
   for (let k = 0; k < 8; k++) resolveCollisions();
 }
@@ -740,9 +742,10 @@ function triggerCoinShower(count, label = '銀仔大瀑布！') {
 }
 
 function spawnBallOnTable() {
-  const cols = ['#e74c3c','#f1c40f','#3498db','#9b59b6','#2ecc71'];
+  const key = BALL_KEYS[Math.floor(Math.random() * BALL_KEYS.length)];
+  const cols = {red:'#e74c3c', gold:'#f1c40f', blue:'#3498db', green:'#2ecc71'};
   const x = CFG.WALL_L + 48 + Math.random() * (CFG.WALL_R - CFG.WALL_L - 96);
-  state.items.push({type:'ball', tier:'lower', dropping:false, x, y: CFG.PUSHER_MAX_Y + 26, vx:0, vy:55, z:28, vz:-80, r:CFG.BALL_R, color: cols[Math.floor(Math.random()*cols.length)], layer:0});
+  state.items.push({type:'ball', tier:'lower', dropping:false, x, y: CFG.PUSHER_MAX_Y + 26, vx:0, vy:55, z:28, vz:-80, r:CFG.BALL_R, ballKey: key, color: cols[key], layer:0});
 }
 function spawnCardOnTable() {
   const x = CFG.WALL_L + 48 + Math.random() * (CFG.WALL_R - CFG.WALL_L - 96);
@@ -1497,17 +1500,27 @@ function drawSilverCoin(it) {
 }
 
 function drawColorBall(it) {
-  const {x, y, r, z, color} = it;
+  const {x, y, r, z, color, ballKey} = it;
   const dy = y - (z || 0);
   ctx.fillStyle = 'rgba(0,0,0,0.42)';
   ctx.beginPath(); ctx.ellipse(x, y + 6, r*0.95, r*0.62, 0, 0, Math.PI*2); ctx.fill();
-  const g = ctx.createRadialGradient(x - r*0.35, dy - r*0.35, 2, x, dy, r);
-  g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, color); g.addColorStop(1, '#1e1008');
-  ctx.fillStyle = g;
-  ctx.beginPath(); ctx.arc(x, dy, r, 0, Math.PI*2); ctx.fill();
-  ctx.strokeStyle = '#fff6c4'; ctx.lineWidth = 2.4; ctx.stroke();
-  ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText('★', x, dy + 4.5);
+  const im = SPR['ball_' + (ballKey || 'red')];
+  if (im && im.complete && im.naturalWidth > 0) {
+    const sz = r * 2.24;
+    ctx.drawImage(im, x - sz / 2, dy - sz / 2, sz, sz);
+    if (y > CFG.FRONT_EDGE_Y - 40 && Math.sin(state.elapsed * 4 + x * 0.1) > 0.7) {
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.beginPath(); ctx.arc(x - r*0.42, dy - r*0.42, 2.5, 0, Math.PI*2); ctx.fill();
+    }
+  } else {
+    const g = ctx.createRadialGradient(x - r*0.35, dy - r*0.35, 2, x, dy, r);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, color); g.addColorStop(1, '#1e1008');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, dy, r, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#fff6c4'; ctx.lineWidth = 2.4; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('★', x, dy + 4.5);
+  }
 }
 
 function drawCardCapsule(it) {
@@ -2114,6 +2127,8 @@ if (qs.get('sim') === 'v5check') {
   }
   state.savedQuests = 1;
   state.savedMinis = 1;
+  state.items.push({type:'ball', tier:'lower', x:292, y:340, vx:0, vy:0, z:0, vz:0, r:CFG.BALL_R, ballKey:'blue', color:'#3498db', layer:0, dropping:false});
+  state.items.push({type:'ball', tier:'lower', x:165, y:390, vx:0, vy:0, z:0, vz:0, r:CFG.BALL_R, ballKey:'gold', color:'#f1c40f', layer:0, dropping:false});
   draw(); renderHUD();
   if (qs.get('shot') === 'v5mini') {
     openMiniModal(true);
