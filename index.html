@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=5.2">
 <link rel="icon" type="image/png" href="apple-touch-icon.png?v=5.2">
 <link rel="manifest" href="manifest.json?v=5.2">
-<title>貓爪推銀機 v5.2 極速載入版</title>
+<title>貓爪推銀機 v5.3 得意銀仔版</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
 html,body{width:100%;height:100%;height:100dvh;background:#180f09;font-family:"PingFang HK","Hiragino Sans","Helvetica Neue",sans-serif;color:#3d2616;display:flex;justify-content:center;align-items:center;overflow:hidden}
@@ -178,7 +178,7 @@ canvas#qWheel,canvas#cWheel{display:block;width:254px;height:254px}
 <div class="phone" id="phone">
   <div class="hud">
     <div class="hud-row">
-      <div class="title">🐾 貓爪推銀機 <small>v5.2 極速載入</small></div>
+      <div class="title">🐾 貓爪推銀機 <small>v5.3 得意銀仔</small></div>
       <div style="display:flex;gap:4px">
         <button class="hbtn on" id="btnSound">🔊</button>
         <button class="hbtn" id="btnBook">📖 寶物 <span id="bookCnt">0/6</span></button>
@@ -628,25 +628,37 @@ function resetState(useSave = true) {
   renderBook();
 }
 
+function makeCoinItem(fields) {
+  return {
+    type: 'coin',
+    vx: 0, vy: 0, z: 0, vz: 0,
+    r: CFG.COIN_R,
+    layer: 0,
+    variant: Math.random() < 0.72 ? 0 : 1,
+    rot: (Math.random() - 0.5) * 0.28,
+    ...fields
+  };
+}
+
 function seedTable() {
   // Upper shelf starter coins
   for (let i = 0; i < 6; i++) {
     const x = CFG.WALL_L + 40 + (i % 3) * 112 + (Math.random() * 20 - 10);
     const y = CFG.PUSHER_MIN_Y + 22 + Math.floor(i / 3) * 32;
-    state.items.push({type:'coin', tier:'upper', x, y, vx:0, vy:0, z:0, vz:0, r:CFG.COIN_R, layer:0, checked:true, dropping:false});
+    state.items.push(makeCoinItem({tier:'upper', x, y, checked:true, dropping:false}));
   }
   // Lower deck base coins
   for (let i = 0; i < 24; i++) {
     const x = CFG.WALL_L + 36 + Math.random() * (CFG.WALL_R - CFG.WALL_L - 72);
     const y = CFG.PUSHER_MAX_Y + 28 + Math.random() * (CFG.FRONT_EDGE_Y - CFG.PUSHER_MAX_Y - 46);
-    state.items.push({type:'coin', tier:'lower', x, y, vx:0, vy:0, z:0, vz:0, r:CFG.COIN_R, layer:0, checked:true, dropping:false});
+    state.items.push(makeCoinItem({tier:'lower', x, y, checked:true, dropping:false}));
   }
   // Mid-table & ramp stacked piles (layer 1 & 2) so 3D depth is visible right away
   [[148, 338], [242, 355], [198, 468], [292, 482]].forEach(([sx, sy], idx) => {
-    state.items.push({type:'coin', tier:'lower', x:sx, y:sy, vx:0, vy:0, z:0, vz:0, r:CFG.COIN_R, layer:0, checked:true, dropping:false});
-    state.items.push({type:'coin', tier:'lower', x:sx+5, y:sy-4, vx:0, vy:0, z:0, vz:0, r:CFG.COIN_R, layer:1, checked:true, dropping:false});
+    state.items.push(makeCoinItem({tier:'lower', x:sx, y:sy, layer:0, checked:true, dropping:false}));
+    state.items.push(makeCoinItem({tier:'lower', x:sx+5, y:sy-4, layer:1, checked:true, dropping:false}));
     if (idx % 2 === 0) {
-      state.items.push({type:'coin', tier:'lower', x:sx+8, y:sy-7, vx:0, vy:0, z:0, vz:0, r:CFG.COIN_R, layer:2, checked:true, dropping:false});
+      state.items.push(makeCoinItem({tier:'lower', x:sx+8, y:sy-7, layer:2, checked:true, dropping:false}));
       state.maxLayerSeen = 2;
     }
   });
@@ -705,20 +717,15 @@ function dropCoinAt(x, free = false) {
   }
   const cx = Math.max(CFG.WALL_L + CFG.COIN_R + 4, Math.min(CFG.WALL_R - CFG.COIN_R - 4, x));
   const landY = Math.max(CFG.PUSHER_MIN_Y + 14, state.pusherY - 26);
-  state.items.push({
-    type: 'coin',
+  state.items.push(makeCoinItem({
     tier: 'chute',
     dropping: true,
     checked: false,
     x: cx + (Math.random() - 0.5) * 4,
     y: 16,
     targetY: landY,
-    vx: 0,
-    vy: 240,
-    z: 0, vz: 0,
-    r: CFG.COIN_R,
-    layer: 0
-  });
+    vy: 240
+  }));
   animateConradPour(380);
   return true;
 }
@@ -1289,8 +1296,171 @@ function draw() {
   }
 }
 
+function makeCuteCoinSprite(variant) {
+  const w = 128, h = 112;
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  const cx = 64, cy = 48, rx = 56, ry = 43;
+
+  // 1. Thick 3D silver milled rim
+  const rimG = g.createLinearGradient(cx - rx, cy, cx + rx, cy);
+  rimG.addColorStop(0, '#506070');
+  rimG.addColorStop(0.28, '#95a7b8');
+  rimG.addColorStop(0.52, '#dbe5ef');
+  rimG.addColorStop(0.78, '#738596');
+  rimG.addColorStop(1, '#445260');
+  g.fillStyle = rimG;
+  g.beginPath(); g.ellipse(cx, cy + 12, rx, ry, 0, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = '#384350'; g.lineWidth = 3.2; g.stroke();
+
+  // Milled vertical notches on lower rim
+  g.strokeStyle = 'rgba(255,255,255,0.28)';
+  g.lineWidth = 1.6;
+  for (let a = 0.14; a <= Math.PI - 0.14; a += 0.16) {
+    const nx = cx + Math.cos(a) * (rx - 2);
+    const ny = cy + Math.sin(a) * (ry - 1);
+    g.beginPath(); g.moveTo(nx, ny); g.lineTo(nx, ny + 10); g.stroke();
+  }
+
+  // 2. Gleaming pearlescent silver coin face
+  const faceG = g.createRadialGradient(cx - 18, cy - 16, 4, cx, cy, rx);
+  faceG.addColorStop(0, '#ffffff');
+  faceG.addColorStop(0.38, '#edf4fb');
+  faceG.addColorStop(0.76, '#c4d3e2');
+  faceG.addColorStop(1, '#8a9cb0');
+  g.fillStyle = faceG;
+  g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = '#384350'; g.lineWidth = 3; g.stroke();
+
+  // Soft diagonal glossy sheen band
+  g.save();
+  g.beginPath(); g.ellipse(cx, cy, rx - 3, ry - 3, 0, 0, Math.PI * 2); g.clip();
+  g.fillStyle = 'rgba(255,255,255,0.34)';
+  g.beginPath();
+  g.moveTo(cx - 60, cy - 12); g.lineTo(cx - 10, cy - 52);
+  g.lineTo(cx + 12, cy - 52); g.lineTo(cx - 38, cy - 4);
+  g.closePath(); g.fill();
+  g.restore();
+
+  // Inner embossed ring + 18 tiny silver pearl beads
+  g.strokeStyle = '#8b9cad'; g.lineWidth = 1.8;
+  g.beginPath(); g.ellipse(cx, cy, rx - 8, ry - 6.5, 0, 0, Math.PI * 2); g.stroke();
+  for (let i = 0; i < 18; i++) {
+    const a = (i / 18) * Math.PI * 2;
+    const bx = cx + Math.cos(a) * (rx - 4.5);
+    const by = cy + Math.sin(a) * (ry - 3.6);
+    g.fillStyle = '#f6fafe';
+    g.beginPath(); g.arc(bx, by, 1.7, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#6c7c8d'; g.lineWidth = 0.7; g.stroke();
+  }
+
+  if (variant === 0) {
+    // Design 0: Cute 4-toe squishy silver-pink cat paw
+    g.fillStyle = 'rgba(56,67,80,0.22)';
+    g.beginPath(); g.ellipse(cx, cy + 9.5, 16.5, 11.5, 0, 0, Math.PI * 2); g.fill();
+
+    // Central palm bean
+    const padG = g.createRadialGradient(cx - 4, cy + 4, 2, cx, cy + 8, 17);
+    padG.addColorStop(0, '#f8d5de'); padG.addColorStop(0.55, '#ecc2cf'); padG.addColorStop(1, '#d6a4b4');
+    g.fillStyle = padG; g.strokeStyle = '#526070'; g.lineWidth = 2.2;
+    g.beginPath();
+    g.moveTo(cx, cy - 2);
+    g.bezierCurveTo(cx + 12, cy - 3, cx + 18, cy + 7, cx + 13, cy + 14.5);
+    g.bezierCurveTo(cx + 8, cy + 19, cx + 3, cy + 17.5, cx, cy + 16);
+    g.bezierCurveTo(cx - 3, cy + 17.5, cx - 8, cy + 19, cx - 13, cy + 14.5);
+    g.bezierCurveTo(cx - 18, cy + 7, cx - 12, cy - 3, cx, cy - 2);
+    g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,0.75)';
+    g.beginPath(); g.ellipse(cx - 5.5, cy + 5, 3.6, 2.2, -0.35, 0, Math.PI * 2); g.fill();
+
+    // 4 chubby toe beans
+    [
+      {x: cx - 22, y: cy - 3, rx: 6.4, ry: 7.4, rot: -0.32},
+      {x: cx - 8,  y: cy - 13.5, rx: 6.6, ry: 7.8, rot: -0.1},
+      {x: cx + 8,  y: cy - 13.5, rx: 6.6, ry: 7.8, rot: 0.1},
+      {x: cx + 22, y: cy - 3, rx: 6.4, ry: 7.4, rot: 0.32}
+    ].forEach(t => {
+      g.save();
+      g.translate(t.x, t.y); g.rotate(t.rot);
+      g.fillStyle = 'rgba(56,67,80,0.18)';
+      g.beginPath(); g.ellipse(0, 1.8, t.rx, t.ry, 0, 0, Math.PI * 2); g.fill();
+      const tg = g.createRadialGradient(-2, -2.5, 1, 0, 0, t.ry);
+      tg.addColorStop(0, '#f8d5de'); tg.addColorStop(0.65, '#ecc2cf'); tg.addColorStop(1, '#d6a4b4');
+      g.fillStyle = tg; g.strokeStyle = '#526070'; g.lineWidth = 2;
+      g.beginPath(); g.ellipse(0, 0, t.rx, t.ry, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.fillStyle = 'rgba(255,255,255,0.82)';
+      g.beginPath(); g.ellipse(-2, -2.8, 2.1, 1.4, -0.3, 0, Math.PI * 2); g.fill();
+      g.restore();
+    });
+  } else {
+    // Design 1: Cute chibi cat-face silver medal
+    g.fillStyle = '#f5f9fd'; g.strokeStyle = '#4e5c6b'; g.lineWidth = 2.3;
+    // Left & right pointy cat ears
+    [[-1, -18], [1, 18]].forEach(([dir, ex]) => {
+      g.beginPath();
+      g.moveTo(cx + ex * 0.48, cy - 11);
+      g.lineTo(cx + ex * 1.15, cy - 24);
+      g.lineTo(cx + ex * 1.25, cy - 3);
+      g.closePath();
+      g.fill(); g.stroke();
+      g.fillStyle = '#f4c8d4';
+      g.beginPath();
+      g.moveTo(cx + ex * 0.65, cy - 11);
+      g.lineTo(cx + ex * 1.07, cy - 19.5);
+      g.lineTo(cx + ex * 1.12, cy - 6.5);
+      g.closePath();
+      g.fill();
+      g.fillStyle = '#f5f9fd';
+    });
+    // Chubby round cat head
+    g.beginPath(); g.ellipse(cx, cy + 3, 25, 19, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+    // Rosy cheeks
+    g.fillStyle = 'rgba(244,154,172,0.58)';
+    g.beginPath(); g.ellipse(cx - 14.5, cy + 7.5, 4.6, 2.8, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(cx + 14.5, cy + 7.5, 4.6, 2.8, 0, 0, Math.PI * 2); g.fill();
+    // Big shiny kawaii dark eyes
+    [-10, 10].forEach(ox => {
+      g.fillStyle = '#2d3742';
+      g.beginPath(); g.ellipse(cx + ox, cy + 1.5, 3.3, 3.8, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#ffffff';
+      g.beginPath(); g.arc(cx + ox - 1.1, cy + 0.2, 1.3, 0, Math.PI * 2); g.fill();
+    });
+    // Tiny pink nose + ω cat mouth
+    g.fillStyle = '#e795a8';
+    g.beginPath(); g.ellipse(cx, cy + 5.2, 2.2, 1.5, 0, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#3d4a57'; g.lineWidth = 1.7; g.lineCap = 'round';
+    g.beginPath();
+    g.arc(cx - 2.8, cy + 7.5, 2.8, 0.15, Math.PI - 0.1);
+    g.stroke();
+    g.beginPath();
+    g.arc(cx + 2.8, cy + 7.5, 2.8, 0.1, Math.PI - 0.15);
+    g.stroke();
+    // Short whiskers
+    [-1, 1].forEach(dir => {
+      g.beginPath();
+      g.moveTo(cx + dir * 18, cy + 3); g.lineTo(cx + dir * 26, cy + 1.5);
+      g.moveTo(cx + dir * 18, cy + 7); g.lineTo(cx + dir * 26, cy + 8.5);
+      g.stroke();
+    });
+  }
+
+  // Cute 4-point white sparkle on upper rim
+  const sx = cx - 28, sy = cy - 22;
+  g.fillStyle = '#ffffff';
+  g.beginPath();
+  g.moveTo(sx, sy - 6.5); g.quadraticCurveTo(sx + 1.2, sy - 1.2, sx + 6.5, sy);
+  g.quadraticCurveTo(sx + 1.2, sy + 1.2, sx, sy + 6.5);
+  g.quadraticCurveTo(sx - 1.2, sy + 1.2, sx - 6.5, sy);
+  g.quadraticCurveTo(sx - 1.2, sy - 1.2, sx, sy - 6.5);
+  g.fill();
+
+  return c;
+}
+const COIN_SPRITES = [makeCuteCoinSprite(0), makeCuteCoinSprite(1)];
+
 function drawSilverCoin(it) {
-  const {x, y, r, z, layer, falling, gutterFall, tier} = it;
+  const {x, y, r, z, layer, falling, gutterFall, tier, variant, rot} = it;
   const stackLift = (it.visLayer ?? (layer || 0)) * 6.5;
   const rampLift = (tier === 'lower' && y > CFG.RAMP_Y) ? ((y - CFG.RAMP_Y) / (CFG.FRONT_EDGE_Y - CFG.RAMP_Y)) * 8 : 0;
   const teeter = (!falling && !gutterFall && tier === 'lower' && y > CFG.FRONT_EDGE_Y - 22) ? Math.sin(state.elapsed * 20 + x) * 1.6 : 0;
@@ -1300,20 +1470,22 @@ function drawSilverCoin(it) {
   ctx.fillStyle = `rgba(0,0,0,${Math.min(0.55, 0.34 + (layer || 0) * 0.1)})`;
   ctx.beginPath(); ctx.ellipse(x, y - rampLift + 5, r * (1 - (z||0)*0.002), r * 0.72, 0, 0, Math.PI*2); ctx.fill();
 
-  ctx.fillStyle = '#5a6876';
-  ctx.beginPath(); ctx.ellipse(x + teeter, drawY + 5, r * scale, r * 0.78 * scale, 0, 0, Math.PI*2); ctx.fill();
+  const spr = COIN_SPRITES[variant ? 1 : 0];
+  ctx.save();
+  ctx.translate(x + teeter, drawY);
+  if (rot) ctx.rotate(rot);
+  ctx.drawImage(spr, -r * 1.08 * scale, -r * 0.94 * scale, r * 2.16 * scale, r * 1.90 * scale);
+  ctx.restore();
 
-  const g = ctx.createRadialGradient(x - r*0.35, drawY - r*0.35, 3, x, drawY, r * scale);
-  g.addColorStop(0, '#ffffff'); g.addColorStop(0.42, '#e2eaf2'); g.addColorStop(0.82, '#a3b1bf'); g.addColorStop(1, '#5e6b78');
-  ctx.fillStyle = g;
-  ctx.beginPath(); ctx.ellipse(x + teeter, drawY, r * scale, r * 0.78 * scale, 0, 0, Math.PI*2); ctx.fill();
-  ctx.strokeStyle = '#3f4a56'; ctx.lineWidth = 1.8; ctx.stroke();
-
-  ctx.fillStyle = '#687786';
-  ctx.beginPath(); ctx.ellipse(x + teeter, drawY + 3.2, 6.6*scale, 4.6*scale, 0, 0, Math.PI*2); ctx.fill();
-  [-6.8, 0, 6.8].forEach((ox, idx) => {
-    ctx.beginPath(); ctx.arc(x + teeter + ox*scale, drawY - (idx===1?6.6:4.2)*scale, 2.7*scale, 0, Math.PI*2); ctx.fill();
-  });
+  if (((layer || 0) >= 1 || y > CFG.FRONT_EDGE_Y - 36) && Math.sin(state.elapsed * 3.5 + x * 0.07) > 0.86) {
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    const sx = x + teeter - r * 0.38, sy = drawY - r * 0.32;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy - 4); ctx.lineTo(sx + 1.2, sy - 1.2); ctx.lineTo(sx + 4, sy);
+    ctx.lineTo(sx + 1.2, sy + 1.2); ctx.lineTo(sx, sy + 4);
+    ctx.lineTo(sx - 1.2, sy + 1.2); ctx.lineTo(sx - 4, sy); ctx.lineTo(sx - 1.2, sy - 1.2);
+    ctx.closePath(); ctx.fill();
+  }
 }
 
 function drawColorBall(it) {
