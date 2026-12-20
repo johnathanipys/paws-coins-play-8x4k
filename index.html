@@ -2,18 +2,15 @@
 <html lang="zh-HK">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="貓爪推銀機">
 <meta name="theme-color" content="#3d2616">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=5">
-<link rel="icon" type="image/png" href="apple-touch-icon.png?v=5">
-<link rel="manifest" href="manifest.json?v=5">
-<title>貓爪推銀機 v5.1 真實彈走疊幣版</title>
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=5.2">
+<link rel="icon" type="image/png" href="apple-touch-icon.png?v=5.2">
+<link rel="manifest" href="manifest.json?v=5.2">
+<title>貓爪推銀機 v5.2 極速載入版</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
 html,body{width:100%;height:100%;height:100dvh;background:#180f09;font-family:"PingFang HK","Hiragino Sans","Helvetica Neue",sans-serif;color:#3d2616;display:flex;justify-content:center;align-items:center;overflow:hidden}
@@ -156,8 +153,12 @@ canvas#qWheel,canvas#cWheel{display:block;width:254px;height:254px}
 .mtop{display:flex;justify-content:space-between;background:#3d2616;color:#ffd977;padding:6px 10px;border-radius:10px;font-size:13px;font-weight:900;margin-bottom:10px}
 .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
 .card{height:68px;background:#8a5a35;border:3px solid #3d2616;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-weight:900;color:#fff4d6;box-shadow:0 3px 0 #3d2616}
+.card .cback{font-size:20px}
+.card .cfront{display:none;flex-direction:column;align-items:center;justify-content:center}
 .card.flip,.card.matched{background:#fff4d6;color:#3d2616}
 .card.matched{background:#dff0dd;border-color:#5e8a5b}
+.card.flip .cback,.card.matched .cback{display:none}
+.card.flip .cfront,.card.matched .cfront{display:flex}
 .card img{width:36px;height:36px;object-fit:contain}
 .card .lb{font-size:10px;margin-top:2px}
 
@@ -177,7 +178,7 @@ canvas#qWheel,canvas#cWheel{display:block;width:254px;height:254px}
 <div class="phone" id="phone">
   <div class="hud">
     <div class="hud-row">
-      <div class="title">🐾 貓爪推銀機 <small>v5.1 穩疊版</small></div>
+      <div class="title">🐾 貓爪推銀機 <small>v5.2 極速載入</small></div>
       <div style="display:flex;gap:4px">
         <button class="hbtn on" id="btnSound">🔊</button>
         <button class="hbtn" id="btnBook">📖 寶物 <span id="bookCnt">0/6</span></button>
@@ -202,9 +203,9 @@ canvas#qWheel,canvas#cWheel{display:block;width:254px;height:254px}
     </div>
     <div class="reels-box">
       <div class="reels" id="reelsWrap">
-        <div class="reel" id="r0"><img src="sprites/lucky_cat.png?v=5"></div>
-        <div class="reel" id="r1"><img src="sprites/egg_tart.png?v=5"></div>
-        <div class="reel" id="r2"><img src="sprites/lucky_cat.png?v=5"></div>
+        <div class="reel" id="r0"><img src="sprites/lucky_cat.png?v=5.2"></div>
+        <div class="reel" id="r1"><img src="sprites/egg_tart.png?v=5.2"></div>
+        <div class="reel" id="r2"><img src="sprites/lucky_cat.png?v=5.2"></div>
       </div>
       <small id="uiSlotMsg">入正中間先中，撞邊會彈走！</small>
     </div>
@@ -228,18 +229,18 @@ canvas#qWheel,canvas#cWheel{display:block;width:254px;height:254px}
 
   <div class="stage" id="stage">
     <canvas id="cv"></canvas>
-    <img class="cat-conrad" id="conradSpr" src="sprites/conrad_idle.png?v=5" alt="Conrad">
-    <img class="cat-regis" id="regisSpr" src="sprites/regis_sit.png?v=5" alt="Regis">
+    <img class="cat-conrad" id="conradSpr" src="sprites/conrad_idle.png?v=5.2" alt="Conrad">
+    <img class="cat-regis" id="regisSpr" src="sprites/regis_sit.png?v=5.2" alt="Regis">
 
     <div class="badges">
       <div class="badge empty" id="bQuest">
         <span class="cnt" id="cntQuest">0</span>
-        <div class="ic"><img src="sprites/lucky_cat.png?v=5"></div>
+        <div class="ic"><img src="sprites/lucky_cat.png?v=5.2"></div>
         <small>5球任務</small>
       </div>
       <div class="badge empty" id="bMini">
         <span class="cnt" id="cntMini">0</span>
-        <div class="ic"><img src="sprites/egg_tart.png?v=5"></div>
+        <div class="ic"><img src="sprites/egg_tart.png?v=5.2"></div>
         <small>配對獎賞</small>
       </div>
     </div>
@@ -265,15 +266,15 @@ canvas#qWheel,canvas#cWheel{display:block;width:254px;height:254px}
         <div class="msub">每款都有「轉轉轉／出爪」現場緊張演出，全部零懲罰！</div>
         <div class="qchoices">
           <div class="qopt hot" id="qOpt1">
-            <div class="qic"><img src="sprites/lucky_cat.png?v=5"></div>
+            <div class="qic"><img src="sprites/lucky_cat.png?v=5.2"></div>
             <div><b>一撃招財大輪盤 (12格轉轉轉)</b><small>睇住指針「嗒…嗒…嗒」停喺大獎 → 最高爆 <b>+15 銀仔瀑布</b>！</small></div>
           </div>
           <div class="qopt" id="qOpt2">
-            <div class="qic"><img src="sprites/conrad_pour.png?v=5"></div>
+            <div class="qic"><img src="sprites/conrad_pour.png?v=5.2"></div>
             <div><b>格鬥 Conrad 狩猟大作戰</b><small>Conrad 單手抓時機出爪打金老鼠！贏 <b>+12 瀑布 ＋ 10秒防漏側欄</b></small></div>
           </div>
           <div class="qopt" id="qOpt3">
-            <div class="qic"><img src="sprites/milk_tea.png?v=5"></div>
+            <div class="qic"><img src="sprites/milk_tea.png?v=5.2"></div>
             <div><b>大連續 3 關轉轉轉 (Grand Rush)</b><small>連過 3 關輪盤倍數升級 → 最高 <b>+18 瀑布 ＋ 1 粒新任務球</b>！</small></div>
           </div>
         </div>
@@ -287,7 +288,7 @@ canvas#qWheel,canvas#cWheel{display:block;width:254px;height:254px}
         <div class="wheel-stage">
           <div class="w-ptr" id="wPtr"></div>
           <canvas id="qWheel" width="254" height="254"></canvas>
-          <div class="w-center"><img src="sprites/lucky_cat.png?v=5"></div>
+          <div class="w-center"><img src="sprites/lucky_cat.png?v=5.2"></div>
         </div>
         <div class="q-res" id="wResText">準備好未？</div>
         <button class="pbtn red" id="btnSpinRoulette">🔥 開始轉動！</button>
@@ -304,8 +305,8 @@ canvas#qWheel,canvas#cWheel{display:block;width:254px;height:254px}
             <div class="hp-pips" id="bHpPips"><div class="hp-pip on"></div><div class="hp-pip on"></div><div class="hp-pip on"></div></div>
           </div>
           <div class="fighters">
-            <img class="f-conrad" id="bConrad" src="sprites/conrad_pour.png?v=5">
-            <img class="f-mouse" id="bMouse" src="sprites/toy_mouse.png?v=5">
+            <img class="f-conrad" id="bConrad" src="sprites/conrad_pour.png?v=5.2">
+            <img class="f-mouse" id="bMouse" src="sprites/toy_mouse.png?v=5.2">
           </div>
           <div class="cheer-row" id="bCheers"></div>
         </div>
@@ -334,7 +335,7 @@ canvas#qWheel,canvas#cWheel{display:block;width:254px;height:254px}
         <div class="wheel-stage">
           <div class="w-ptr" id="cPtr"></div>
           <canvas id="cWheel" width="254" height="254"></canvas>
-          <div class="w-center"><img src="sprites/milk_tea.png?v=5"></div>
+          <div class="w-center"><img src="sprites/milk_tea.png?v=5.2"></div>
         </div>
         <div class="q-res" id="cResText">停中「繼續!」即升下一關！</div>
         <button class="pbtn red" id="btnSpinChain">🔥 轉第 1 關！</button>
@@ -505,52 +506,63 @@ const CFG = {
 };
 
 const TREASURES = [
-  {id:'cat_tree',    name:'貓爬架',     tag:'貓咪傢俬', img:'sprites/cat_tree.png?v=5'},
-  {id:'cat_hammock', name:'貓吊床',     tag:'貓咪傢俬', img:'sprites/cat_hammock.png?v=5'},
-  {id:'cat_bed',     name:'軟綿貓窩',   tag:'貓咪傢俬', img:'sprites/cat_bed.png?v=5'},
-  {id:'cat_box',     name:'紙皮箱',     tag:'最愛玩具', img:'sprites/cat_box.png?v=5'},
-  {id:'tart',        name:'港式蛋撻',   tag:'茶點珍藏', img:'sprites/egg_tart.png?v=5'},
-  {id:'boloyau',     name:'冰火菠蘿油', tag:'茶點珍藏', img:'sprites/pineapple_bun_butter.png?v=5'}
+  {id:'cat_tree',    name:'貓爬架',     tag:'貓咪傢俬', img:'sprites/cat_tree.png?v=5.2'},
+  {id:'cat_hammock', name:'貓吊床',     tag:'貓咪傢俬', img:'sprites/cat_hammock.png?v=5.2'},
+  {id:'cat_bed',     name:'軟綿貓窩',   tag:'貓咪傢俬', img:'sprites/cat_bed.png?v=5.2'},
+  {id:'cat_box',     name:'紙皮箱',     tag:'最愛玩具', img:'sprites/cat_box.png?v=5.2'},
+  {id:'tart',        name:'港式蛋撻',   tag:'茶點珍藏', img:'sprites/egg_tart.png?v=5.2'},
+  {id:'boloyau',     name:'冰火菠蘿油', tag:'茶點珍藏', img:'sprites/pineapple_bun_butter.png?v=5.2'}
 ];
 
 const FOOD_PAIRS = [
-  {id:'egg_tart',       img:'sprites/egg_tart.png?v=5',             lb:'蛋撻'},
-  {id:'port_tart',      img:'sprites/portuguese_tart.png?v=5',      lb:'葡撻'},
-  {id:'milk_tea',       img:'sprites/milk_tea.png?v=5',             lb:'奶茶'},
-  {id:'thai_tea',       img:'sprites/thai_milk_tea.png?v=5',        lb:'泰式奶茶'},
-  {id:'yuenyeung',      img:'sprites/yuenyeung.png?v=5',            lb:'鴛鴦'},
-  {id:'lemon_tea',      img:'sprites/lemon_tea_iced.png?v=5',       lb:'凍檸茶'},
-  {id:'honey_lemon',    img:'sprites/honey_lemon.png?v=5',          lb:'蜜糖檸檬'},
-  {id:'lemon_cola',     img:'sprites/hot_lemon_cola.png?v=5',       lb:'熱檸樂'},
-  {id:'salted_soda',    img:'sprites/salted_lemon_soda.png?v=5',    lb:'鹹檸七'},
-  {id:'ice_soda',       img:'sprites/icecream_soda.png?v=5',        lb:'雪糕梳打'},
-  {id:'bolo_bun',       img:'sprites/pineapple_bun.png?v=5',        lb:'菠蘿包'},
-  {id:'bolo_yau',       img:'sprites/pineapple_bun_butter.png?v=5', lb:'菠蘿油'},
-  {id:'panda_bun',      img:'sprites/panda_bun.png?v=5',            lb:'熊貓包'},
-  {id:'porkchop_bun',   img:'sprites/porkchop_bun.png?v=5',         lb:'豬扒包'},
-  {id:'french_toast',   img:'sprites/french_toast.png?v=5',         lb:'西多士'},
-  {id:'ice_toast',      img:'sprites/icecream_french_toast.png?v=5',lb:'雪糕西多士'},
-  {id:'cond_toast',     img:'sprites/condensed_milk_toast.png?v=5', lb:'奶油多'},
-  {id:'cha_jau',        img:'sprites/cha_jau.png?v=5',              lb:'茶走'},
-  {id:'luncheon_nood',  img:'sprites/luncheon_noodles.png?v=5',     lb:'餐蛋麵'},
-  {id:'macaroni_ham',   img:'sprites/macaroni_ham.png?v=5',         lb:'火腿通粉'},
-  {id:'satay_beef',     img:'sprites/satay_beef_noodles.png?v=5',   lb:'沙嗲牛肉麵'},
-  {id:'sg_vermicelli',  img:'sprites/sg_vermicelli.png?v=5',        lb:'星洲炒米'}
+  {id:'egg_tart',       img:'sprites/egg_tart.png?v=5.2',             lb:'蛋撻'},
+  {id:'port_tart',      img:'sprites/portuguese_tart.png?v=5.2',      lb:'葡撻'},
+  {id:'milk_tea',       img:'sprites/milk_tea.png?v=5.2',             lb:'奶茶'},
+  {id:'thai_tea',       img:'sprites/thai_milk_tea.png?v=5.2',        lb:'泰式奶茶'},
+  {id:'yuenyeung',      img:'sprites/yuenyeung.png?v=5.2',            lb:'鴛鴦'},
+  {id:'lemon_tea',      img:'sprites/lemon_tea_iced.png?v=5.2',       lb:'凍檸茶'},
+  {id:'honey_lemon',    img:'sprites/honey_lemon.png?v=5.2',          lb:'蜜糖檸檬'},
+  {id:'lemon_cola',     img:'sprites/hot_lemon_cola.png?v=5.2',       lb:'熱檸樂'},
+  {id:'salted_soda',    img:'sprites/salted_lemon_soda.png?v=5.2',    lb:'鹹檸七'},
+  {id:'ice_soda',       img:'sprites/icecream_soda.png?v=5.2',        lb:'雪糕梳打'},
+  {id:'bolo_bun',       img:'sprites/pineapple_bun.png?v=5.2',        lb:'菠蘿包'},
+  {id:'bolo_yau',       img:'sprites/pineapple_bun_butter.png?v=5.2', lb:'菠蘿油'},
+  {id:'panda_bun',      img:'sprites/panda_bun.png?v=5.2',            lb:'熊貓包'},
+  {id:'porkchop_bun',   img:'sprites/porkchop_bun.png?v=5.2',         lb:'豬扒包'},
+  {id:'french_toast',   img:'sprites/french_toast.png?v=5.2',         lb:'西多士'},
+  {id:'ice_toast',      img:'sprites/icecream_french_toast.png?v=5.2',lb:'雪糕西多士'},
+  {id:'cond_toast',     img:'sprites/condensed_milk_toast.png?v=5.2', lb:'奶油多'},
+  {id:'cha_jau',        img:'sprites/cha_jau.png?v=5.2',              lb:'茶走'},
+  {id:'luncheon_nood',  img:'sprites/luncheon_noodles.png?v=5.2',     lb:'餐蛋麵'},
+  {id:'macaroni_ham',   img:'sprites/macaroni_ham.png?v=5.2',         lb:'火腿通粉'},
+  {id:'satay_beef',     img:'sprites/satay_beef_noodles.png?v=5.2',   lb:'沙嗲牛肉麵'},
+  {id:'sg_vermicelli',  img:'sprites/sg_vermicelli.png?v=5.2',        lb:'星洲炒米'}
 ];
 
 const SLOT_ICONS = [
-  {id:'cat',  img:'sprites/lucky_cat.png?v=5'},
-  {id:'tart', img:'sprites/egg_tart.png?v=5'},
-  {id:'tea',  img:'sprites/milk_tea.png?v=5'},
-  {id:'bun',  img:'sprites/pineapple_bun.png?v=5'}
+  {id:'cat',  img:'sprites/lucky_cat.png?v=5.2'},
+  {id:'tart', img:'sprites/egg_tart.png?v=5.2'},
+  {id:'tea',  img:'sprites/milk_tea.png?v=5.2'},
+  {id:'bun',  img:'sprites/pineapple_bun.png?v=5.2'}
 ];
 
 const SPR = {};
-TREASURES.forEach(t => {
+function preloadImg(key, src) {
   const im = new Image();
-  im.src = t.img;
-  SPR[t.id] = im;
-});
+  im.src = src;
+  if (im.decode) im.decode().catch(() => {});
+  SPR[key] = im;
+}
+TREASURES.forEach(t => preloadImg(t.id, t.img));
+FOOD_PAIRS.forEach(f => preloadImg('food_' + f.id, f.img));
+SLOT_ICONS.forEach(s => preloadImg('slot_' + s.id, s.img));
+[
+  'sprites/conrad_idle.png?v=5.2',
+  'sprites/conrad_pour.png?v=5.2',
+  'sprites/regis_sit.png?v=5.2',
+  'sprites/regis_serve.png?v=5.2',
+  'sprites/toy_mouse.png?v=5.2'
+].forEach((src, idx) => preloadImg('extra_' + idx, src));
 
 const SAVE_KEY = 'paws_coins_proto_save_v5';
 let state, banTimer = null, conradTimer = null, holdActive = false, holdX = 211, holdAcc = 0, saveAcc = 0;
@@ -661,11 +673,11 @@ function shakeCabinet() {
 
 function animateConradPour(ms = 600) {
   const el = document.getElementById('conradSpr');
-  el.src = 'sprites/conrad_pour.png?v=5';
+  el.src = 'sprites/conrad_pour.png?v=5.2';
   el.classList.add('pour');
   clearTimeout(conradTimer);
   conradTimer = setTimeout(() => {
-    el.src = 'sprites/conrad_idle.png?v=5';
+    el.src = 'sprites/conrad_idle.png?v=5.2';
     el.classList.remove('pour');
   }, ms);
 }
@@ -1396,9 +1408,9 @@ document.getElementById('btnSlap').onclick = () => {
   playSlap();
   shakeCabinet();
   const rEl = document.getElementById('regisSpr');
-  rEl.src = 'sprites/regis_serve.png?v=5';
+  rEl.src = 'sprites/regis_serve.png?v=5.2';
   rEl.classList.add('leap');
-  setTimeout(() => { rEl.src = 'sprites/regis_sit.png?v=5'; rEl.classList.remove('leap'); }, 650);
+  setTimeout(() => { rEl.src = 'sprites/regis_sit.png?v=5.2'; rEl.classList.remove('leap'); }, 650);
   for (const it of state.items) {
     if (!it.falling && !it.gutterFall && !it.dropping && it.tier === 'lower') {
       it.vy += 35 + Math.random() * 35;
@@ -1702,19 +1714,89 @@ document.getElementById('btnChainDone').onclick = () => {
 
 // === MINI-GAME a (15s, 6 RANDOM PAIRS FROM 22 HK CAFE DISHES, +5/PAIR) ===
 let mCards = [], mOpen = [], mPairs = 0, mSec = CFG.MINI_SEC, mInterval = null, mLock = false;
-function openMiniModal() {
+let mCardEls = [], mSessionId = 0;
+
+function waitMiniImagesReady(msTimeout = 600) {
+  const imgs = [...document.querySelectorAll('#mGrid img')];
+  const tasks = imgs.map(im => {
+    if (im.complete && im.naturalWidth > 0) {
+      return im.decode ? im.decode().catch(() => {}) : Promise.resolve();
+    }
+    return new Promise(res => {
+      im.addEventListener('load', () => {
+        if (im.decode) im.decode().catch(() => {}).finally(res);
+        else res();
+      }, {once: true});
+      im.addEventListener('error', res, {once: true});
+    });
+  });
+  return Promise.race([
+    Promise.all(tasks),
+    new Promise(res => setTimeout(res, msTimeout))
+  ]);
+}
+
+function buildMiniGrid() {
+  const g = document.getElementById('mGrid');
+  g.innerHTML = '';
+  mCardEls = mCards.map((c, i) => {
+    const el = document.createElement('div');
+    el.className = 'card' + (c.matched ? ' matched' : (c.flipped ? ' flip' : ''));
+    el.innerHTML = `<div class="cback">🐾</div><div class="cfront"><img src="${c.img}" decoding="async"><div class="lb">${c.lb}</div></div>`;
+    el.onclick = () => {
+      if (mLock || mSec <= 0 || c.flipped || c.matched) return;
+      c.flipped = true;
+      mOpen.push(i);
+      renderMiniGrid();
+      if (mOpen.length === 2) {
+        mLock = true;
+        const [a, b] = mOpen;
+        if (mCards[a].id === mCards[b].id) {
+          mCards[a].matched = mCards[b].matched = true;
+          mPairs++;
+          mOpen = [];
+          mLock = false;
+          playCoinWin(mPairs);
+          updateMiniHeader();
+          renderMiniGrid();
+          if (mPairs === 6) finishMini();
+        } else {
+          setTimeout(() => {
+            mCards[a].flipped = mCards[b].flipped = false;
+            mOpen = [];
+            mLock = false;
+            renderMiniGrid();
+          }, 400);
+        }
+      }
+    };
+    g.appendChild(el);
+    return el;
+  });
+}
+
+function openMiniModal(skipTimer = false) {
   if (state.savedMinis <= 0) return;
   initAudio();
   state.savedMinis--;
+  mSessionId++;
+  const sid = mSessionId;
   mPairs = 0; mSec = CFG.MINI_SEC; mOpen = []; mLock = false;
   const picked6 = [...FOOD_PAIRS].sort(() => Math.random() - 0.5).slice(0, 6);
   mCards = [...picked6, ...picked6].map((x, idx) => ({...x, uid: idx, matched: false, flipped: false})).sort(() => Math.random() - 0.5);
   document.getElementById('btnMiniDone').style.display = 'none';
-  renderMiniGrid(); updateMiniHeader();
-  document.getElementById('mMini').classList.add('open');
+  buildMiniGrid();
+  updateMiniHeader();
+  const modal = document.getElementById('mMini');
+  modal.classList.add('open');
   clearInterval(mInterval);
-  mInterval = setInterval(() => { mSec--; updateMiniHeader(); if (mSec <= 0) finishMini(); }, 1000);
   renderHUD();
+  if (skipTimer) return;
+  waitMiniImagesReady(600).then(() => {
+    if (sid !== mSessionId || !modal.classList.contains('open')) return;
+    clearInterval(mInterval);
+    mInterval = setInterval(() => { mSec--; updateMiniHeader(); if (mSec <= 0) finishMini(); }, 1000);
+  });
 }
 function updateMiniHeader() {
   document.getElementById('mTimer').textContent = mSec;
@@ -1722,26 +1804,9 @@ function updateMiniHeader() {
   document.getElementById('mReward').textContent = mPairs > 0 ? mPairs * 5 : 2;
 }
 function renderMiniGrid() {
-  const g = document.getElementById('mGrid'); g.innerHTML = '';
   mCards.forEach((c, i) => {
-    const el = document.createElement('div');
-    el.className = 'card' + (c.matched ? ' matched' : (c.flipped ? ' flip' : ''));
-    el.innerHTML = (c.flipped || c.matched) ? `<img src="${c.img}"><div class="lb">${c.lb}</div>` : '<div style="font-size:20px">🐾</div>';
-    el.onclick = () => {
-      if (mLock || mSec <= 0 || c.flipped || c.matched) return;
-      c.flipped = true; mOpen.push(i); renderMiniGrid();
-      if (mOpen.length === 2) {
-        mLock = true; const [a, b] = mOpen;
-        if (mCards[a].id === mCards[b].id) {
-          mCards[a].matched = mCards[b].matched = true; mPairs++; mOpen = []; mLock = false;
-          playCoinWin(mPairs); updateMiniHeader(); renderMiniGrid();
-          if (mPairs === 6) finishMini();
-        } else {
-          setTimeout(() => { mCards[a].flipped = mCards[b].flipped = false; mOpen = []; mLock = false; renderMiniGrid(); }, 400);
-        }
-      }
-    };
-    g.appendChild(el);
+    const el = mCardEls[i];
+    if (el) el.className = 'card' + (c.matched ? ' matched' : (c.flipped ? ' flip' : ''));
   });
 }
 function finishMini() {
@@ -1755,7 +1820,7 @@ document.getElementById('btnMiniDone').onclick = () => {
   document.getElementById('mMini').classList.remove('open');
   playFanfare(); saveProgress(); renderHUD();
 };
-document.getElementById('bMini').onclick = openMiniModal;
+document.getElementById('bMini').onclick = () => openMiniModal(false);
 
 // === TREASURE COLLECTION BOOK ===
 function renderBook() {
@@ -1871,7 +1936,7 @@ if (qs.get('sim') === 'v5check') {
   state.savedMinis = 1;
   draw(); renderHUD();
   if (qs.get('shot') === 'v5mini') {
-    openMiniModal();
+    openMiniModal(true);
     clearInterval(mInterval);
     mCards[0].flipped = true; mCards[1].flipped = true;
     renderMiniGrid();
