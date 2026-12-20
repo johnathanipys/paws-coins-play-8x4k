@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=5.2">
 <link rel="icon" type="image/png" href="apple-touch-icon.png?v=5.2">
 <link rel="manifest" href="manifest.json?v=5.2">
-<title>貓爪推銀機 v5.3 得意銀仔版</title>
+<title>貓爪推銀機 v5.4 Gemini 銀仔版</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
 html,body{width:100%;height:100%;height:100dvh;background:#180f09;font-family:"PingFang HK","Hiragino Sans","Helvetica Neue",sans-serif;color:#3d2616;display:flex;justify-content:center;align-items:center;overflow:hidden}
@@ -35,7 +35,7 @@ img{image-rendering:pixelated}
 .pill{background:#f4e6cc;border:2px solid #8a5a35;border-radius:12px;padding:3px 8px;display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:800}
 .pill .v{font-size:14.5px;font-weight:900;color:#2c3e50}
 .pill .sub{font-size:9.5px;color:#8a5a35;font-weight:700}
-.silver-dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#dce4ec 55%,#7f8c9a);border:1.5px solid #4a5568;vertical-align:middle;margin-right:3px}
+.silver-dot{display:inline-block;width:15px;height:15px;background:url('sprites/coin_silver_paw.png?v=5.4') center/contain no-repeat;vertical-align:middle;margin-right:3px}
 
 /* Arcade Marquee */
 .marquee{flex-shrink:0;background:linear-gradient(#2c190e,#1b0f08);border-bottom:3px solid #e9b23f;padding:5px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;z-index:5}
@@ -178,7 +178,7 @@ canvas#qWheel,canvas#cWheel{display:block;width:254px;height:254px}
 <div class="phone" id="phone">
   <div class="hud">
     <div class="hud-row">
-      <div class="title">🐾 貓爪推銀機 <small>v5.3 得意銀仔</small></div>
+      <div class="title">🐾 貓爪推銀機 <small>v5.4 Gemini 銀仔</small></div>
       <div style="display:flex;gap:4px">
         <button class="hbtn on" id="btnSound">🔊</button>
         <button class="hbtn" id="btnBook">📖 寶物 <span id="bookCnt">0/6</span></button>
@@ -563,6 +563,7 @@ SLOT_ICONS.forEach(s => preloadImg('slot_' + s.id, s.img));
   'sprites/regis_serve.png?v=5.2',
   'sprites/toy_mouse.png?v=5.2'
 ].forEach((src, idx) => preloadImg('extra_' + idx, src));
+preloadImg('coin_silver_paw', 'sprites/coin_silver_paw.png?v=5.4');
 
 const SAVE_KEY = 'paws_coins_proto_save_v5';
 let state, banTimer = null, conradTimer = null, holdActive = false, holdX = 211, holdAcc = 0, saveAcc = 0;
@@ -635,7 +636,7 @@ function makeCoinItem(fields) {
     r: CFG.COIN_R,
     layer: 0,
     variant: Math.random() < 0.72 ? 0 : 1,
-    rot: (Math.random() - 0.5) * 0.28,
+    rot: (Math.random() - 0.5) * 0.22,
     ...fields
   };
 }
@@ -1470,11 +1471,18 @@ function drawSilverCoin(it) {
   ctx.fillStyle = `rgba(0,0,0,${Math.min(0.55, 0.34 + (layer || 0) * 0.1)})`;
   ctx.beginPath(); ctx.ellipse(x, y - rampLift + 5, r * (1 - (z||0)*0.002), r * 0.72, 0, 0, Math.PI*2); ctx.fill();
 
-  const spr = COIN_SPRITES[variant ? 1 : 0];
+  const coinImg = SPR.coin_silver_paw;
   ctx.save();
   ctx.translate(x + teeter, drawY);
   if (rot) ctx.rotate(rot);
-  ctx.drawImage(spr, -r * 1.08 * scale, -r * 0.94 * scale, r * 2.16 * scale, r * 1.90 * scale);
+  if (coinImg && coinImg.complete && coinImg.naturalWidth > 0) {
+    const drawW = r * 2.18 * scale;
+    const drawH = drawW * (coinImg.naturalHeight / coinImg.naturalWidth);
+    ctx.drawImage(coinImg, -drawW / 2, -drawH / 2, drawW, drawH);
+  } else {
+    const spr = COIN_SPRITES[variant ? 1 : 0];
+    ctx.drawImage(spr, -r * 1.08 * scale, -r * 0.94 * scale, r * 2.16 * scale, r * 1.90 * scale);
+  }
   ctx.restore();
 
   if (((layer || 0) >= 1 || y > CFG.FRONT_EDGE_Y - 36) && Math.sin(state.elapsed * 3.5 + x * 0.07) > 0.86) {
