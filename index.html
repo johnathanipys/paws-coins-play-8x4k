@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=5.2">
 <link rel="icon" type="image/png" href="apple-touch-icon.png?v=5.2">
 <link rel="manifest" href="manifest.json?v=5.2">
-<title>貓爪推銀機 v5.7 木紋推板版</title>
+<title>貓爪推銀機 v5.8 終極全套美術版</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
 html,body{width:100%;height:100%;height:100dvh;background:#180f09;font-family:"PingFang HK","Hiragino Sans","Helvetica Neue",sans-serif;color:#3d2616;display:flex;justify-content:center;align-items:center;overflow:hidden}
@@ -178,7 +178,7 @@ canvas#qWheel,canvas#cWheel{display:block;width:254px;height:254px}
 <div class="phone" id="phone">
   <div class="hud">
     <div class="hud-row">
-      <div class="title">🐾 貓爪推銀機 <small>v5.7 木紋推板</small></div>
+      <div class="title">🐾 貓爪推銀機 <small>v5.8 全套美術</small></div>
       <div style="display:flex;gap:4px">
         <button class="hbtn on" id="btnSound">🔊</button>
         <button class="hbtn" id="btnBook">📖 寶物 <span id="bookCnt">0/6</span></button>
@@ -568,6 +568,8 @@ const BALL_KEYS = ['red', 'gold', 'blue', 'green'];
 BALL_KEYS.forEach(k => preloadImg('ball_' + k, `sprites/ball_${k}.png?v=5.5`));
 preloadImg('checker_gate', 'sprites/checker_gate.png?v=5.6');
 preloadImg('pusher_shelf', 'sprites/pusher_shelf.png?v=5.7');
+preloadImg('treasure_capsule', 'sprites/treasure_capsule.png?v=5.8');
+preloadImg('table_deck', 'sprites/table_deck.png?v=5.8');
 
 const SAVE_KEY = 'paws_coins_proto_save_v5';
 let state, banTimer = null, conradTimer = null, holdActive = false, holdX = 211, holdAcc = 0, saveAcc = 0;
@@ -1246,21 +1248,26 @@ function draw() {
     ctx.fillText('側', CFG.W - 16, 360); ctx.fillText('坑', CFG.W - 16, 376);
   }
 
-  const lg = ctx.createLinearGradient(0, CFG.PUSHER_MAX_Y, 0, CFG.RAMP_Y);
-  lg.addColorStop(0, '#375843'); lg.addColorStop(1, '#2b4735');
-  ctx.fillStyle = lg;
-  ctx.fillRect(CFG.WALL_L, CFG.PUSHER_MIN_Y, CFG.WALL_R - CFG.WALL_L, CFG.RAMP_Y - CFG.PUSHER_MIN_Y);
+  const deckIm = SPR.table_deck;
+  if (deckIm && deckIm.complete && deckIm.naturalWidth > 0) {
+    ctx.drawImage(deckIm, CFG.WALL_L, CFG.PUSHER_MIN_Y, CFG.WALL_R - CFG.WALL_L, CFG.FRONT_EDGE_Y - CFG.PUSHER_MIN_Y);
+  } else {
+    const lg = ctx.createLinearGradient(0, CFG.PUSHER_MAX_Y, 0, CFG.RAMP_Y);
+    lg.addColorStop(0, '#375843'); lg.addColorStop(1, '#2b4735');
+    ctx.fillStyle = lg;
+    ctx.fillRect(CFG.WALL_L, CFG.PUSHER_MIN_Y, CFG.WALL_R - CFG.WALL_L, CFG.RAMP_Y - CFG.PUSHER_MIN_Y);
 
-  const rg = ctx.createLinearGradient(0, CFG.RAMP_Y, 0, CFG.FRONT_EDGE_Y);
-  rg.addColorStop(0, '#2b4735'); rg.addColorStop(0.55, '#3b6149'); rg.addColorStop(1, '#588265');
-  ctx.fillStyle = rg;
-  ctx.fillRect(CFG.WALL_L, CFG.RAMP_Y, CFG.WALL_R - CFG.WALL_L, CFG.FRONT_EDGE_Y - CFG.RAMP_Y);
-  ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(CFG.WALL_L, CFG.RAMP_Y); ctx.lineTo(CFG.WALL_R, CFG.RAMP_Y); ctx.stroke();
-  for (let rx = CFG.WALL_L + 40; rx < CFG.WALL_R - 20; rx += 55) {
-    ctx.beginPath(); ctx.moveTo(rx, CFG.RAMP_Y + 4); ctx.lineTo(rx, CFG.FRONT_EDGE_Y - 4); ctx.stroke();
+    const rg = ctx.createLinearGradient(0, CFG.RAMP_Y, 0, CFG.FRONT_EDGE_Y);
+    rg.addColorStop(0, '#2b4735'); rg.addColorStop(0.55, '#3b6149'); rg.addColorStop(1, '#588265');
+    ctx.fillStyle = rg;
+    ctx.fillRect(CFG.WALL_L, CFG.RAMP_Y, CFG.WALL_R - CFG.WALL_L, CFG.FRONT_EDGE_Y - CFG.RAMP_Y);
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(CFG.WALL_L, CFG.RAMP_Y); ctx.lineTo(CFG.WALL_R, CFG.RAMP_Y); ctx.stroke();
+    for (let rx = CFG.WALL_L + 40; rx < CFG.WALL_R - 20; rx += 55) {
+      ctx.beginPath(); ctx.moveTo(rx, CFG.RAMP_Y + 4); ctx.lineTo(rx, CFG.FRONT_EDGE_Y - 4); ctx.stroke();
+    }
   }
-  ctx.fillStyle = 'rgba(255,244,214,0.35)'; ctx.font = 'bold 10px "PingFang HK",sans-serif';
+  ctx.fillStyle = 'rgba(255,244,214,0.38)'; ctx.font = 'bold 10px "PingFang HK",sans-serif';
   ctx.fillText('▲ 斜坡疊高區 (重咗會推向側坑) ▲', CFG.W/2, CFG.RAMP_Y + 15);
 
   // LAYER 2: ELEVATED UPPER PUSHER SHELF
@@ -1562,20 +1569,28 @@ function drawCardCapsule(it) {
   const dy = y - (z || 0);
   ctx.fillStyle = 'rgba(0,0,0,0.42)';
   ctx.beginPath(); ctx.ellipse(x, y + 6, r, r*0.65, 0, 0, Math.PI*2); ctx.fill();
+  const capIm = SPR.treasure_capsule;
+  const hasCap = capIm && capIm.complete && capIm.naturalWidth > 0;
   ctx.save();
-  ctx.beginPath(); ctx.arc(x, dy, r, 0, Math.PI*2);
+  ctx.beginPath(); ctx.arc(x, dy, hasCap ? r * 0.85 : r, 0, Math.PI*2);
   ctx.fillStyle = '#fff9e6'; ctx.fill();
   ctx.clip();
   const im = SPR[treasureId || 'cat_tree'];
   if (im && im.complete && im.naturalWidth > 0) {
     ctx.imageSmoothingEnabled = false;
     const aspect = im.naturalWidth / im.naturalHeight;
-    const h = r * 1.65, w = h * aspect;
+    const h = r * (hasCap ? 1.48 : 1.65), w = h * aspect;
     ctx.drawImage(im, x - w/2, dy - h/2 + 1, w, h);
   }
   ctx.restore();
-  ctx.strokeStyle = '#e9b23f'; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.arc(x, dy, r, 0, Math.PI*2); ctx.stroke();
+  if (hasCap) {
+    const capW = r * 2.26;
+    const capH = capW * (capIm.naturalHeight / capIm.naturalWidth);
+    ctx.drawImage(capIm, x - capW / 2, dy - capH / 2 - 2, capW, capH);
+  } else {
+    ctx.strokeStyle = '#e9b23f'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(x, dy, r, 0, Math.PI*2); ctx.stroke();
+  }
 }
 
 // === HUD RENDER ===
