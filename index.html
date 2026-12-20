@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=5.2">
 <link rel="icon" type="image/png" href="apple-touch-icon.png?v=5.2">
 <link rel="manifest" href="manifest.json?v=5.2">
-<title>貓爪推銀機 v5.6 復古感應槽版</title>
+<title>貓爪推銀機 v5.7 木紋推板版</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
 html,body{width:100%;height:100%;height:100dvh;background:#180f09;font-family:"PingFang HK","Hiragino Sans","Helvetica Neue",sans-serif;color:#3d2616;display:flex;justify-content:center;align-items:center;overflow:hidden}
@@ -178,7 +178,7 @@ canvas#qWheel,canvas#cWheel{display:block;width:254px;height:254px}
 <div class="phone" id="phone">
   <div class="hud">
     <div class="hud-row">
-      <div class="title">🐾 貓爪推銀機 <small>v5.6 復古感應槽</small></div>
+      <div class="title">🐾 貓爪推銀機 <small>v5.7 木紋推板</small></div>
       <div style="display:flex;gap:4px">
         <button class="hbtn on" id="btnSound">🔊</button>
         <button class="hbtn" id="btnBook">📖 寶物 <span id="bookCnt">0/6</span></button>
@@ -567,6 +567,7 @@ preloadImg('coin_silver_paw', 'sprites/coin_silver_paw.png?v=5.4');
 const BALL_KEYS = ['red', 'gold', 'blue', 'green'];
 BALL_KEYS.forEach(k => preloadImg('ball_' + k, `sprites/ball_${k}.png?v=5.5`));
 preloadImg('checker_gate', 'sprites/checker_gate.png?v=5.6');
+preloadImg('pusher_shelf', 'sprites/pusher_shelf.png?v=5.7');
 
 const SAVE_KEY = 'paws_coins_proto_save_v5';
 let state, banTimer = null, conradTimer = null, holdActive = false, holdX = 211, holdAcc = 0, saveAcc = 0;
@@ -1265,19 +1266,42 @@ function draw() {
   // LAYER 2: ELEVATED UPPER PUSHER SHELF
   ctx.fillStyle = 'rgba(0,0,0,0.42)';
   ctx.fillRect(CFG.WALL_L, state.pusherY, CFG.WALL_R - CFG.WALL_L, 14);
-  const pg = ctx.createLinearGradient(0, CFG.PUSHER_MIN_Y - 12, 0, state.pusherY - 20);
-  pg.addColorStop(0, '#b57b4a'); pg.addColorStop(1, '#8a5a35');
-  ctx.fillStyle = pg;
-  ctx.fillRect(CFG.WALL_L, CFG.PUSHER_MIN_Y - 12, CFG.WALL_R - CFG.WALL_L, state.pusherY - 20 - (CFG.PUSHER_MIN_Y - 12));
   ctx.fillStyle = '#6e4526';
   ctx.fillRect(CFG.WALL_L - 6, CFG.PUSHER_MIN_Y - 12, 6, CFG.PUSHER_MAX_Y - CFG.PUSHER_MIN_Y + 12);
   ctx.fillRect(CFG.WALL_R, CFG.PUSHER_MIN_Y - 12, 6, CFG.PUSHER_MAX_Y - CFG.PUSHER_MIN_Y + 12);
-  ctx.fillStyle = '#c8553d';
-  ctx.fillRect(CFG.WALL_L, state.pusherY - 20, CFG.WALL_R - CFG.WALL_L, 20);
-  ctx.fillStyle = '#fff4d6';
-  for (let x = CFG.WALL_L; x < CFG.WALL_R - 14; x += 28) ctx.fillRect(x, state.pusherY - 20, 14, 20);
-  ctx.fillStyle = '#24160c';
-  ctx.fillRect(CFG.WALL_L, state.pusherY - 3, CFG.WALL_R - CFG.WALL_L, 4);
+  const shelfIm = SPR.pusher_shelf;
+  if (shelfIm && shelfIm.complete && shelfIm.naturalWidth > 0) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(CFG.WALL_L - 6, CFG.BACK_WALL_H, CFG.WALL_R - CFG.WALL_L + 12, CFG.H - CFG.BACK_WALL_H);
+    ctx.clip();
+    const shelfW = CFG.WALL_R - CFG.WALL_L + 6;
+    const shelfH = Math.round(shelfW * (shelfIm.naturalHeight / shelfIm.naturalWidth));
+    const shelfTop = state.pusherY - shelfH + 2;
+    if (shelfTop > CFG.BACK_WALL_H) {
+      const extG = ctx.createLinearGradient(0, CFG.BACK_WALL_H, 0, shelfTop + 14);
+      extG.addColorStop(0, '#5a341c'); extG.addColorStop(1, '#7a4b2a');
+      ctx.fillStyle = extG;
+      ctx.fillRect(CFG.WALL_L, CFG.BACK_WALL_H, CFG.WALL_R - CFG.WALL_L, shelfTop - CFG.BACK_WALL_H + 14);
+      ctx.strokeStyle = 'rgba(40,20,10,0.28)'; ctx.lineWidth = 1.5;
+      for (let py = CFG.BACK_WALL_H + 10; py < shelfTop + 10; py += 12) {
+        ctx.beginPath(); ctx.moveTo(CFG.WALL_L + 4, py); ctx.lineTo(CFG.WALL_R - 4, py); ctx.stroke();
+      }
+    }
+    ctx.drawImage(shelfIm, CFG.WALL_L - 3, shelfTop, shelfW, shelfH);
+    ctx.restore();
+  } else {
+    const pg = ctx.createLinearGradient(0, CFG.PUSHER_MIN_Y - 12, 0, state.pusherY - 20);
+    pg.addColorStop(0, '#b57b4a'); pg.addColorStop(1, '#8a5a35');
+    ctx.fillStyle = pg;
+    ctx.fillRect(CFG.WALL_L, CFG.PUSHER_MIN_Y - 12, CFG.WALL_R - CFG.WALL_L, state.pusherY - 20 - (CFG.PUSHER_MIN_Y - 12));
+    ctx.fillStyle = '#c8553d';
+    ctx.fillRect(CFG.WALL_L, state.pusherY - 20, CFG.WALL_R - CFG.WALL_L, 20);
+    ctx.fillStyle = '#fff4d6';
+    for (let x = CFG.WALL_L; x < CFG.WALL_R - 14; x += 28) ctx.fillRect(x, state.pusherY - 20, 14, 20);
+    ctx.fillStyle = '#24160c';
+    ctx.fillRect(CFG.WALL_L, state.pusherY - 3, CFG.WALL_R - CFG.WALL_L, 4);
+  }
 
   // FRONT CLIFF CREST & DROP TRAY
   ctx.fillStyle = '#1b1009';
