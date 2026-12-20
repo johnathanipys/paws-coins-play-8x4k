@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=5.2">
 <link rel="icon" type="image/png" href="apple-touch-icon.png?v=5.2">
 <link rel="manifest" href="manifest.json?v=5.2">
-<title>貓爪推銀機 v5.5 水晶彩球版</title>
+<title>貓爪推銀機 v5.6 復古感應槽版</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
 html,body{width:100%;height:100%;height:100dvh;background:#180f09;font-family:"PingFang HK","Hiragino Sans","Helvetica Neue",sans-serif;color:#3d2616;display:flex;justify-content:center;align-items:center;overflow:hidden}
@@ -178,7 +178,7 @@ canvas#qWheel,canvas#cWheel{display:block;width:254px;height:254px}
 <div class="phone" id="phone">
   <div class="hud">
     <div class="hud-row">
-      <div class="title">🐾 貓爪推銀機 <small>v5.5 水晶彩球</small></div>
+      <div class="title">🐾 貓爪推銀機 <small>v5.6 復古感應槽</small></div>
       <div style="display:flex;gap:4px">
         <button class="hbtn on" id="btnSound">🔊</button>
         <button class="hbtn" id="btnBook">📖 寶物 <span id="bookCnt">0/6</span></button>
@@ -566,6 +566,7 @@ SLOT_ICONS.forEach(s => preloadImg('slot_' + s.id, s.img));
 preloadImg('coin_silver_paw', 'sprites/coin_silver_paw.png?v=5.4');
 const BALL_KEYS = ['red', 'gold', 'blue', 'green'];
 BALL_KEYS.forEach(k => preloadImg('ball_' + k, `sprites/ball_${k}.png?v=5.5`));
+preloadImg('checker_gate', 'sprites/checker_gate.png?v=5.6');
 
 const SAVE_KEY = 'paws_coins_proto_save_v5';
 let state, banTimer = null, conradTimer = null, holdActive = false, holdX = 211, holdAcc = 0, saveAcc = 0;
@@ -1199,18 +1200,27 @@ function draw() {
   ctx.fillText('▼ 瞄準中間落幣 · 撞邊會彈走 ▼', CFG.W/2 + 8, 35);
 
   // Moving Checker Slot ON BACK VERTICAL WALL (Narrow center gate + 2 metallic rim bumpers!)
-  ctx.fillStyle = 'rgba(233,178,63,0.14)';
-  ctx.fillRect(CFG.WALL_L + 6, CFG.CHECKER_Y - 12, CFG.WALL_R - CFG.WALL_L - 12, 24);
-  // Two solid metallic bumper pegs at ±22px
-  [-24, 24].forEach(ox => {
-    ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#3d2616'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(state.checkerX + ox, CFG.CHECKER_Y, 7, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-  });
-  // Narrow glowing center gate (±15px)
-  ctx.fillStyle = '#c8553d'; ctx.strokeStyle = '#ffd977'; ctx.lineWidth = 2.5;
-  ctx.beginPath(); ctx.roundRect(state.checkerX - 16, CFG.CHECKER_Y - 12, 32, 24, 6); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#fff4d6'; ctx.font = 'bold 12px sans-serif';
-  ctx.fillText('🎰', state.checkerX, CFG.CHECKER_Y + 4.5);
+  ctx.fillStyle = 'rgba(20,11,6,0.65)';
+  ctx.fillRect(CFG.WALL_L + 6, CFG.CHECKER_Y - 5, CFG.WALL_R - CFG.WALL_L - 12, 10);
+  ctx.strokeStyle = 'rgba(233,178,63,0.45)'; ctx.lineWidth = 1.5;
+  ctx.strokeRect(CFG.WALL_L + 6, CFG.CHECKER_Y - 5, CFG.WALL_R - CFG.WALL_L - 12, 10);
+  const gateIm = SPR.checker_gate;
+  if (gateIm && gateIm.complete && gateIm.naturalWidth > 0) {
+    const drawW = 104;
+    const drawH = drawW * (gateIm.naturalHeight / gateIm.naturalWidth);
+    ctx.fillStyle = 'rgba(0,0,0,0.38)';
+    ctx.beginPath(); ctx.ellipse(state.checkerX, CFG.CHECKER_Y + drawH * 0.42, drawW * 0.46, 6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.drawImage(gateIm, state.checkerX - drawW / 2, CFG.CHECKER_Y - 1 - drawH / 2, drawW, drawH);
+  } else {
+    [-24, 24].forEach(ox => {
+      ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#3d2616'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(state.checkerX + ox, CFG.CHECKER_Y, 7, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    });
+    ctx.fillStyle = '#c8553d'; ctx.strokeStyle = '#ffd977'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.roundRect(state.checkerX - 16, CFG.CHECKER_Y - 12, 32, 24, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff4d6'; ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('🎰', state.checkerX, CFG.CHECKER_Y + 4.5);
+  }
 
   ctx.fillStyle = '#180e08';
   ctx.fillRect(0, CFG.BACK_WALL_H, CFG.W, CFG.PUSHER_MIN_Y - CFG.BACK_WALL_H);
