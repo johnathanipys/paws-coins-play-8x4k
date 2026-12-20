@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=5">
 <link rel="icon" type="image/png" href="apple-touch-icon.png?v=5">
 <link rel="manifest" href="manifest.json?v=5">
-<title>貓爪推銀機 v5 真實彈走疊幣版</title>
+<title>貓爪推銀機 v5.1 真實彈走疊幣版</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
 html,body{width:100%;height:100%;height:100dvh;background:#180f09;font-family:"PingFang HK","Hiragino Sans","Helvetica Neue",sans-serif;color:#3d2616;display:flex;justify-content:center;align-items:center;overflow:hidden}
@@ -177,7 +177,7 @@ canvas#qWheel,canvas#cWheel{display:block;width:254px;height:254px}
 <div class="phone" id="phone">
   <div class="hud">
     <div class="hud-row">
-      <div class="title">🐾 貓爪推銀機 <small>v5 真實彈走</small></div>
+      <div class="title">🐾 貓爪推銀機 <small>v5.1 穩疊版</small></div>
       <div style="display:flex;gap:4px">
         <button class="hbtn on" id="btnSound">🔊</button>
         <button class="hbtn" id="btnBook">📖 寶物 <span id="bookCnt">0/6</span></button>
@@ -607,7 +607,7 @@ function resetState(useSave = true) {
     combo: 0, comboTimer: 0, bestCombo: 0,
     items: [], particles: [], fx: [],
     elapsed: 0, coinsIn: 0, coinsOut: 0, pushedTotal: 0, gutterLost: 0,
-    slotTriggers: 0, rimBounces: 0, maxLayerSeen: 0
+    slotTriggers: 0, rimBounces: 0, maxLayerSeen: 0, layerPromotes: 0, layerDrops: 0
   };
   seedTable();
   const qs = new URLSearchParams(location.search);
@@ -932,12 +932,16 @@ function stepPhysics(dt) {
       continue;
     }
 
+    if (it.stackCd > 0) it.stackCd = Math.max(0, it.stackCd - dt);
+    if (it.visLayer === undefined) it.visLayer = it.layer || 0;
+    it.visLayer += ((it.layer || 0) - it.visLayer) * Math.min(1, dt * 14);
+
     if (it.z > 0 || it.vz !== 0) {
       it.vz -= 520 * dt;
       it.z += it.vz * dt;
       if (it.z <= 0) {
         it.z = 0;
-        if (Math.abs(it.vz) > 55) {
+        if (Math.abs(it.vz) > 85) {
           it.vz = -it.vz * 0.30;
           playCoinDrop();
           spawnSparks(it.x, it.y, '#eef3f8', 3);
@@ -971,21 +975,22 @@ function stepPhysics(dt) {
 
   for (let p = 0; p < 3; p++) resolveCollisions();
 
-  // Dynamic support collapse: if a stacked coin (layer > 0) loses support underneath, drop down!
+  // Dynamic support collapse: if a stacked coin (layer > 0) loses support underneath, drop down smoothly!
   for (const it of state.items) {
     if (it.type !== 'coin' || it.tier !== 'lower' || (it.layer || 0) <= 0 || it.falling || it.gutterFall) continue;
+    if ((it.stackCd || 0) > 0 || (it.z || 0) > 0.5) continue;
     const needLayer = it.layer - 1;
     let supported = false;
     for (const u of state.items) {
       if (u === it || u.type !== 'coin' || u.tier !== 'lower' || (u.layer || 0) !== needLayer || u.falling || u.gutterFall) continue;
       const dx = u.x - it.x, dy = u.y - it.y;
-      if (dx*dx + dy*dy < (CFG.COIN_R * 1.45) * (CFG.COIN_R * 1.45)) { supported = true; break; }
+      if (dx*dx + dy*dy < (CFG.COIN_R * 1.88) * (CFG.COIN_R * 1.88)) { supported = true; break; }
     }
     if (!supported) {
       it.layer--;
-      it.z = (it.z || 0) + 6;
-      it.vz = -35;
-      playCoinDrop();
+      it.stackCd = 0.55;
+      state.layerDrops++;
+      if ((it.visLayer || 0) > 0.5) playCoinDrop();
     }
   }
 
@@ -1051,8 +1056,17 @@ function resolveCollisions() {
       if (a.type === 'coin' && b.type === 'coin' && a.tier === 'lower') {
         const front = a.y > b.y ? a : b;
         const rear = a.y > b.y ? b : a;
-        if (d < rawMinD * 0.88 && rear.layer <= front.layer && front.layer < 3) {
+        if (
+          d < rawMinD * 0.84 &&
+          rear.layer === front.layer &&
+          front.layer < 3 &&
+          (rear.stackCd || 0) <= 0 &&
+          (rear.z || 0) <= 1 &&
+          (front.z || 0) <= 1
+        ) {
           rear.layer = Math.min(3, front.layer + 1);
+          rear.stackCd = 0.55;
+          state.layerPromotes++;
           if (rear.layer > state.maxLayerSeen) state.maxLayerSeen = rear.layer;
         }
       }
@@ -1265,7 +1279,7 @@ function draw() {
 
 function drawSilverCoin(it) {
   const {x, y, r, z, layer, falling, gutterFall, tier} = it;
-  const stackLift = (layer || 0) * 6.5;
+  const stackLift = (it.visLayer ?? (layer || 0)) * 6.5;
   const rampLift = (tier === 'lower' && y > CFG.RAMP_Y) ? ((y - CFG.RAMP_Y) / (CFG.FRONT_EDGE_Y - CFG.RAMP_Y)) * 8 : 0;
   const teeter = (!falling && !gutterFall && tier === 'lower' && y > CFG.FRONT_EDGE_Y - 22) ? Math.sin(state.elapsed * 20 + x) * 1.6 : 0;
   const drawY = y - (z || 0) - stackLift - rampLift;
@@ -1837,6 +1851,8 @@ if (qs.get('sim') === 'v5check') {
       rimBounces: state.rimBounces,
       slotTriggers: state.slotTriggers,
       maxLayerSeen: state.maxLayerSeen,
+      layerPromotes: state.layerPromotes,
+      layerDrops: state.layerDrops,
       brokenImgs: domBroken.length + sprBroken.length
     };
     const pre = document.createElement('pre');
