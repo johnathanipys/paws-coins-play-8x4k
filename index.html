@@ -1,0 +1,1868 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="貓爪推銀機">
+<meta name="theme-color" content="#3d2616">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=5">
+<link rel="icon" type="image/png" href="apple-touch-icon.png?v=5">
+<link rel="manifest" href="manifest.json?v=5">
+<title>貓爪推銀機 v5 真實彈走疊幣版</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{width:100%;height:100%;height:100dvh;background:#180f09;font-family:"PingFang HK","Hiragino Sans","Helvetica Neue",sans-serif;color:#3d2616;display:flex;justify-content:center;align-items:center;overflow:hidden}
+img{image-rendering:pixelated}
+.phone{position:relative;width:100%;max-width:430px;height:860px;max-height:100dvh;background:#2a190f;border:4px solid #8a5a35;border-radius:26px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+@media (max-width:480px){
+  html,body{align-items:flex-start}
+  .phone{height:100%;border:none;border-radius:0}
+}
+.phone.shake{animation:cabshake .22s ease-out}
+@keyframes cabshake{0%{transform:translate(0,0)}25%{transform:translate(-4px,3px)}55%{transform:translate(4px,-2px)}100%{transform:translate(0,0)}}
+
+/* Top HUD */
+.hud{flex-shrink:0;background:linear-gradient(#4a2e1a,#362012);border-bottom:3px solid #e9b23f;padding:calc(max(8px, env(safe-area-inset-top))) 10px 7px;display:flex;flex-direction:column;gap:5px;z-index:5}
+.hud-row{display:flex;align-items:center;gap:5px;justify-content:space-between}
+.title{color:#eef3f8;font-weight:900;font-size:14px;letter-spacing:.3px}
+.title small{color:#ffd977;font-size:10px;font-weight:800;margin-left:4px;background:#c8553d;padding:1px 6px;border-radius:8px}
+.hbtn{background:#f4e6cc;color:#3d2616;border:2px solid #8a5a35;border-radius:10px;padding:3px 7px;font-size:11px;font-weight:900;cursor:pointer;white-space:nowrap}
+.hbtn.on{background:#e9b23f}
+.hbtn.test{background:#8fb08c;color:#142514;border-color:#fff4d6}
+.stats{display:grid;grid-template-columns:1fr 1fr auto auto;gap:5px;align-items:center}
+.pill{background:#f4e6cc;border:2px solid #8a5a35;border-radius:12px;padding:3px 8px;display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:800}
+.pill .v{font-size:14.5px;font-weight:900;color:#2c3e50}
+.pill .sub{font-size:9.5px;color:#8a5a35;font-weight:700}
+.silver-dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#dce4ec 55%,#7f8c9a);border:1.5px solid #4a5568;vertical-align:middle;margin-right:3px}
+
+/* Arcade Marquee */
+.marquee{flex-shrink:0;background:linear-gradient(#2c190e,#1b0f08);border-bottom:3px solid #e9b23f;padding:5px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;z-index:5}
+.qmeter{display:flex;flex-direction:column;gap:3px}
+.qmeter small{font-size:10px;font-weight:900;color:#ffd977;letter-spacing:.3px}
+.pips{display:flex;gap:4px}
+.pip{width:21px;height:21px;border-radius:50%;border:2px solid #8a5a35;background:#3d2616;color:#8a5a35;font-size:10.5px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.pip.on{background:radial-gradient(circle at 35% 30%,#fff6c4,#e9b23f 55%,#c8553d);border-color:#fff;color:#3d2616;box-shadow:0 0 8px #ffd977}
+
+.reels-box{display:flex;flex-direction:column;align-items:center;gap:2px}
+.reels{display:flex;gap:4px;background:#3d2616;padding:3px 5px;border-radius:9px;border:2px solid #e9b23f;transition:box-shadow .15s}
+.reels.reach{box-shadow:0 0 14px #ffd977;border-color:#fff6c4}
+.reel{width:32px;height:28px;background:#fff8e6;border-radius:6px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 2px 4px rgba(0,0,0,.22);overflow:hidden}
+.reel img{width:22px;height:22px;object-fit:contain}
+.reel.spin{animation:rspin .11s infinite}
+.reel.slow{animation:rspin .26s infinite;background:#ffe7a3;box-shadow:0 0 8px #ffd977}
+@keyframes rspin{0%{transform:translateY(-2px)}50%{transform:translateY(2px)}100%{transform:translateY(-2px)}}
+.reels-box small{font-size:9.5px;color:#8fb08c;font-weight:900}
+
+/* Debug Drawer */
+.debug{display:none;flex-shrink:0;background:#19120c;color:#dbe4ee;border-bottom:2px solid #e9b23f;padding:6px 10px;font-size:11px;line-height:1.4;z-index:9}
+.debug.open{display:block}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;margin-bottom:5px}
+.dgrid b{color:#ffd977}
+.dctrls{display:flex;flex-wrap:wrap;gap:4px}
+.dbtn{background:#3d2616;color:#ffd977;border:1.5px solid #d9a45b;border-radius:7px;padding:3px 6px;font-size:10px;font-weight:800;cursor:pointer}
+.dbtn.active{background:#8fb08c;color:#1e140d;border-color:#fff}
+
+/* Playfield */
+.stage{position:relative;flex:1;min-height:0;background:#203528;overflow:hidden;touch-action:none}
+canvas#cv{display:block;width:100%;height:100%;cursor:crosshair}
+
+/* Conrad & Regis Sprite Overlays */
+.cat-conrad{position:absolute;left:8px;top:6px;width:58px;height:64px;object-fit:contain;pointer-events:none;z-index:5;filter:drop-shadow(0 3px 2px rgba(0,0,0,.6));transition:transform .14s}
+.cat-conrad.pour{transform:translateY(-4px) scale(1.08)}
+.cat-regis{position:absolute;left:6px;bottom:6px;width:52px;height:52px;object-fit:contain;pointer-events:none;z-index:5;filter:drop-shadow(0 3px 2px rgba(0,0,0,.6));transition:transform .16s}
+.cat-regis.leap{transform:translateY(-10px) scale(1.12) rotate(-6deg)}
+
+/* Floating Saved Badges */
+.badges{position:absolute;right:7px;top:8px;display:flex;flex-direction:column;gap:7px;z-index:6}
+.badge{position:relative;width:54px;background:#fff4d6;border:3px solid #3d2616;border-radius:13px;padding:5px 3px;text-align:center;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.45)}
+.badge.empty{opacity:.42;pointer-events:none}
+.badge .ic{font-size:20px;line-height:1.1;display:flex;justify-content:center}
+.badge .ic img{width:24px;height:24px;object-fit:contain}
+.badge small{display:block;font-size:9px;font-weight:900;color:#3d2616;margin-top:1px}
+.badge .cnt{position:absolute;top:-7px;right:-6px;background:#c8553d;color:#fff;font-size:11px;font-weight:900;min-width:20px;height:20px;line-height:20px;border-radius:10px;border:2px solid #3d2616;padding:0 4px}
+.badge.pulse{animation:pulse 1s infinite;border-color:#e9b23f}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+
+/* Floating Banner */
+.banner{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%) scale(.7);background:linear-gradient(#fff4d6,#ffd977);border:4px solid #c8553d;border-radius:18px;padding:9px 16px;text-align:center;box-shadow:0 8px 0 #3d2616,0 0 26px #ffd977;opacity:0;pointer-events:none;transition:all .22s;z-index:12;white-space:nowrap}
+.banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.banner b{display:block;font-size:18px;color:#c8553d;font-weight:900}
+.banner small{font-size:11.5px;color:#3d2616;font-weight:800}
+
+/* Bottom Action Bar */
+.bar-bot{flex-shrink:0;background:linear-gradient(#362012,#22130a);border-top:3px solid #e9b23f;padding:7px 10px calc(8px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:7px;z-index:6}
+.actbtn{position:relative;flex:1;background:#5b3a24;color:#f4e6cc;border:2.5px solid #8a5a35;border-radius:12px;padding:7px 8px;font-size:12px;font-weight:900;cursor:pointer;text-align:center;overflow:hidden}
+.actbtn .fill{position:absolute;left:0;top:0;bottom:0;background:rgba(233,178,63,.35);pointer-events:none;transition:width .2s}
+.actbtn span{position:relative;z-index:2}
+.actbtn.ready{background:linear-gradient(#e9b23f,#d9a45b);color:#3d2616;border-color:#fff4d6;box-shadow:0 0 12px rgba(255,217,119,.7);animation:pulse 1.1s infinite}
+.actbtn.auto-on{background:#8fb08c;color:#1e140d;border-color:#fff4d6}
+
+/* Modals */
+.modal{position:absolute;inset:0;background:rgba(18,10,5,.86);display:none;align-items:center;justify-content:center;padding:12px;z-index:20}
+.modal.open{display:flex}
+.mcard{width:100%;max-height:94%;overflow-y:auto;background:#f4e6cc;border:4px solid #3d2616;border-radius:18px;padding:12px;box-shadow:0 10px 0 #140b06;text-align:center}
+.mcard h3{font-size:17px;font-weight:900;color:#c8553d;margin-bottom:3px}
+.mcard .msub{font-size:11.5px;color:#5b3a24;margin-bottom:8px}
+.pbtn{background:linear-gradient(#e9b23f,#d9a45b);color:#3d2616;border:3px solid #3d2616;border-radius:12px;padding:9px 14px;font-size:14px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #3d2616;width:100%;margin-top:8px}
+.pbtn:disabled{opacity:.5;cursor:not-allowed}
+.pbtn.red{background:linear-gradient(#c8553d,#a8432f);color:#fff4d6}
+.pbtn.sec{background:#e6d3b1;font-size:12px;padding:7px}
+
+/* Quest 3-Choice */
+.qchoices{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.qopt{background:#fff4d6;border:3px solid #8a5a35;border-radius:14px;padding:9px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;box-shadow:0 3px 0 #3d2616}
+.qopt:active{transform:scale(.98)}
+.qopt.hot{border-color:#c8553d;background:#fff9e6}
+.qopt .qic{width:44px;height:44px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.qopt .qic img{width:40px;height:40px;object-fit:contain}
+.qopt b{display:block;font-size:13.5px;color:#c8553d}
+.qopt small{font-size:11px;color:#5b3a24;line-height:1.3;display:block}
+
+/* Interactive Wheel */
+.wheel-stage{position:relative;width:254px;height:254px;margin:4px auto;display:flex;align-items:center;justify-content:center}
+canvas#qWheel,canvas#cWheel{display:block;width:254px;height:254px}
+.w-ptr{position:absolute;top:-4px;left:50%;transform:translateX(-50%) rotate(0deg);transform-origin:50% 4px;width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-top:22px solid #c8553d;filter:drop-shadow(0 2px 0 #3d2616);z-index:4;transition:transform .05s}
+.w-center{position:absolute;width:54px;height:54px;border-radius:50%;background:#fff4d6;border:3px solid #3d2616;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 #3d2616;pointer-events:none;z-index:3}
+.w-center img{width:38px;height:38px;object-fit:contain}
+
+/* Mode 2: Fighting Conrad Battle Arena */
+.arena{background:radial-gradient(circle at 50% 35%,#6a4328,#2d1b10);border:3px solid #3d2616;border-radius:14px;padding:10px;color:#fff4d6;margin:4px 0 8px}
+.hp-row{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:900;margin-bottom:6px}
+.hp-pips{display:flex;gap:5px}
+.hp-pip{width:24px;height:10px;border-radius:5px;background:#4a2e1a;border:1.5px solid #e9b23f}
+.hp-pip.on{background:#c8553d;box-shadow:0 0 6px #ff7b5c}
+.fighters{display:flex;align-items:flex-end;justify-content:space-around;height:112px;position:relative;padding:4px 0}
+.f-conrad{height:96px;transition:transform .12s}
+.f-conrad.lunge{transform:translateX(36px) scale(1.12)}
+.f-mouse{height:68px;filter:sepia(1) saturate(4.5) hue-rotate(5deg) brightness(1.15) drop-shadow(0 4px 0 #140b06);transition:transform .12s}
+.f-mouse.hit{transform:translateX(14px) rotate(14deg) scale(.9)}
+.cheer-row{display:flex;justify-content:center;gap:5px;margin-top:4px;min-height:26px}
+.cheer-row img{width:24px;height:24px;object-fit:contain;background:#fff4d6;border-radius:50%;border:1.5px solid #e9b23f;padding:1px}
+.tbar-box{background:#fff4d6;border:3px solid #3d2616;border-radius:12px;padding:8px;color:#3d2616;margin-top:6px}
+.track{position:relative;height:24px;background:#3d2616;border-radius:12px;overflow:hidden;border:2px solid #8a5a35;margin:5px 0}
+.z-ok{position:absolute;top:0;bottom:0;background:#8fb08c}
+.z-gold{position:absolute;top:0;bottom:0;background:#e9b23f}
+.needle{position:absolute;top:-2px;bottom:-2px;width:8px;background:#fff;border:2px solid #c8553d;border-radius:4px}
+
+.q-res{font-size:13.5px;font-weight:900;color:#c8553d;min-height:22px;margin:6px 0 2px}
+.chain-hdr{display:flex;justify-content:space-between;background:#3d2616;color:#ffd977;padding:5px 10px;border-radius:10px;font-size:12px;font-weight:900;margin-bottom:6px}
+
+/* Mini-game a */
+.mtop{display:flex;justify-content:space-between;background:#3d2616;color:#ffd977;padding:6px 10px;border-radius:10px;font-size:13px;font-weight:900;margin-bottom:10px}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.card{height:68px;background:#8a5a35;border:3px solid #3d2616;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-weight:900;color:#fff4d6;box-shadow:0 3px 0 #3d2616}
+.card.flip,.card.matched{background:#fff4d6;color:#3d2616}
+.card.matched{background:#dff0dd;border-color:#5e8a5b}
+.card img{width:36px;height:36px;object-fit:contain}
+.card .lb{font-size:10px;margin-top:2px}
+
+/* Treasure Book */
+.cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.cslot{background:#e6d3b1;border:2.5px solid #8a5a35;border-radius:12px;padding:8px 4px;text-align:center}
+.cslot.got{background:#fff9e6;border-color:#e9b23f}
+.cslot .av{width:50px;height:50px;border-radius:50%;margin:0 auto 4px;display:flex;align-items:center;justify-content:center;border:2px solid #3d2616;background:#cbb593;overflow:hidden}
+.cslot.got .av{background:#fff4d6;border-color:#e9b23f}
+.cslot .av img{width:40px;height:40px;object-fit:contain}
+.cslot.lock .av img{filter:brightness(0) opacity(.22)}
+.cslot b{font-size:11px;display:block}
+.cslot small{font-size:9.5px;color:#8a5a35}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <div class="hud">
+    <div class="hud-row">
+      <div class="title">🐾 貓爪推銀機 <small>v5 真實彈走</small></div>
+      <div style="display:flex;gap:4px">
+        <button class="hbtn on" id="btnSound">🔊</button>
+        <button class="hbtn" id="btnBook">📖 寶物 <span id="bookCnt">0/6</span></button>
+        <button class="hbtn" id="btnDebug">🧪</button>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="pill"><span><i class="silver-dot"></i>基本</span><span><b class="v" id="uiBase">20</b><span class="sub">/20 <span id="uiTimer">滿</span></span></span></div>
+      <div class="pill"><span><i class="silver-dot"></i>儲備</span><span><b class="v" id="uiRes">30</b></span></div>
+      <button class="hbtn test" id="btnTestAdd20" title="測試用：手動加20儲備">+20 儲備</button>
+      <button class="hbtn" id="btnReset" title="Reset">↺</button>
+    </div>
+  </div>
+
+  <!-- Arcade Marquee -->
+  <div class="marquee">
+    <div class="qmeter">
+      <small>🔮 5 球任務進度 (<span id="uiBalls">0</span>/5)</small>
+      <div class="pips" id="uiPips">
+        <div class="pip">1</div><div class="pip">2</div><div class="pip">3</div><div class="pip">4</div><div class="pip">5</div>
+      </div>
+    </div>
+    <div class="reels-box">
+      <div class="reels" id="reelsWrap">
+        <div class="reel" id="r0"><img src="sprites/lucky_cat.png?v=5"></div>
+        <div class="reel" id="r1"><img src="sprites/egg_tart.png?v=5"></div>
+        <div class="reel" id="r2"><img src="sprites/lucky_cat.png?v=5"></div>
+      </div>
+      <small id="uiSlotMsg">入正中間先中，撞邊會彈走！</small>
+    </div>
+  </div>
+
+  <div class="debug" id="debugPanel">
+    <div class="dgrid">
+      <div>時間: <b id="dTime">0:00</b></div>
+      <div>總推出: <b id="dPushed">0</b> 銀仔</div>
+      <div>投入/分: <b id="dInMin">0.0</b></div>
+      <div>跌出/分: <b id="dOutMin">0.0</b> (<b id="dRatio">0%</b>)</div>
+      <div>側坑流失: <b id="dGutter">0</b> 銀仔</div>
+      <div>彈邊/中槽: <b id="dRim">0</b> / <b id="dSlots">0</b></div>
+    </div>
+    <div class="dctrls">
+      <button class="dbtn active" id="togSpend">扣幣: 先扣基本20</button>
+      <button class="dbtn" id="btnShower">🌧 測試銀仔瀑布</button>
+      <button class="dbtn" id="btnQuestNow">🔮 試玩5球任務</button>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <canvas id="cv"></canvas>
+    <img class="cat-conrad" id="conradSpr" src="sprites/conrad_idle.png?v=5" alt="Conrad">
+    <img class="cat-regis" id="regisSpr" src="sprites/regis_sit.png?v=5" alt="Regis">
+
+    <div class="badges">
+      <div class="badge empty" id="bQuest">
+        <span class="cnt" id="cntQuest">0</span>
+        <div class="ic"><img src="sprites/lucky_cat.png?v=5"></div>
+        <small>5球任務</small>
+      </div>
+      <div class="badge empty" id="bMini">
+        <span class="cnt" id="cntMini">0</span>
+        <div class="ic"><img src="sprites/egg_tart.png?v=5"></div>
+        <small>配對獎賞</small>
+      </div>
+    </div>
+    <div class="banner" id="banner"><b id="banTitle">SILVER SHOWER!</b><small id="banSub">+5 銀仔傾瀉！</small></div>
+  </div>
+
+  <!-- Bottom Action Bar -->
+  <div class="bar-bot">
+    <button class="actbtn" id="btnSlap">
+      <div class="fill" id="slapFill" style="width:0%"></div>
+      <span id="slapTxt">🐾 細妹拍枱 (0/30)</span>
+    </button>
+    <button class="actbtn" id="btnAuto" style="flex:0 0 110px">
+      <span id="autoTxt">☕ 自動落幣</span>
+    </button>
+  </div>
+
+  <!-- Modal 1: 5-Ball 3-Quest Choice + Interactive 轉轉轉 Stage -->
+  <div class="modal" id="mQuest">
+    <div class="mcard">
+      <div id="questPickView">
+        <h3>👑 儲齊 5 粒任務球！揀你嘅大演出</h3>
+        <div class="msub">每款都有「轉轉轉／出爪」現場緊張演出，全部零懲罰！</div>
+        <div class="qchoices">
+          <div class="qopt hot" id="qOpt1">
+            <div class="qic"><img src="sprites/lucky_cat.png?v=5"></div>
+            <div><b>一撃招財大輪盤 (12格轉轉轉)</b><small>睇住指針「嗒…嗒…嗒」停喺大獎 → 最高爆 <b>+15 銀仔瀑布</b>！</small></div>
+          </div>
+          <div class="qopt" id="qOpt2">
+            <div class="qic"><img src="sprites/conrad_pour.png?v=5"></div>
+            <div><b>格鬥 Conrad 狩猟大作戰</b><small>Conrad 單手抓時機出爪打金老鼠！贏 <b>+12 瀑布 ＋ 10秒防漏側欄</b></small></div>
+          </div>
+          <div class="qopt" id="qOpt3">
+            <div class="qic"><img src="sprites/milk_tea.png?v=5"></div>
+            <div><b>大連續 3 關轉轉轉 (Grand Rush)</b><small>連過 3 關輪盤倍數升級 → 最高 <b>+18 瀑布 ＋ 1 粒新任務球</b>！</small></div>
+          </div>
+        </div>
+        <button class="pbtn sec" id="btnQuestLater">儲起先，收工先開</button>
+      </div>
+
+      <!-- Mode 1: 12-Pocket Roulette -->
+      <div id="questRouletteView" style="display:none">
+        <h3>🎡 一撃招財大輪盤</h3>
+        <div class="msub">撳掣轉動，睇住指針減速停邊格！</div>
+        <div class="wheel-stage">
+          <div class="w-ptr" id="wPtr"></div>
+          <canvas id="qWheel" width="254" height="254"></canvas>
+          <div class="w-center"><img src="sprites/lucky_cat.png?v=5"></div>
+        </div>
+        <div class="q-res" id="wResText">準備好未？</div>
+        <button class="pbtn red" id="btnSpinRoulette">🔥 開始轉動！</button>
+        <button class="pbtn" id="btnRouletteDone" style="display:none">領取銀仔瀑布！</button>
+      </div>
+
+      <!-- Mode 2: Fighting Conrad Battle -->
+      <div id="questBattleView" style="display:none">
+        <h3>🥊 格鬥 Conrad 狩猟大作戰</h3>
+        <div class="msub" id="bSubTxt">抓準時機出爪！寶物櫃幫你拉闊勝利區</div>
+        <div class="arena">
+          <div class="hp-row">
+            <span id="bSwingTxt">剩餘出爪: 3 次</span>
+            <div class="hp-pips" id="bHpPips"><div class="hp-pip on"></div><div class="hp-pip on"></div><div class="hp-pip on"></div></div>
+          </div>
+          <div class="fighters">
+            <img class="f-conrad" id="bConrad" src="sprites/conrad_pour.png?v=5">
+            <img class="f-mouse" id="bMouse" src="sprites/toy_mouse.png?v=5">
+          </div>
+          <div class="cheer-row" id="bCheers"></div>
+        </div>
+        <div class="tbar-box">
+          <div style="font-size:11px;font-weight:900;display:flex;justify-content:space-between">
+            <span>綠區 = HIT (-1HP)</span><span style="color:#c8553d">金區 = CRIT (-2HP!)</span>
+          </div>
+          <div class="track">
+            <div class="z-ok" id="bZoneOk"></div>
+            <div class="z-gold" id="bZoneGold"></div>
+            <div class="needle" id="bNeedle"></div>
+          </div>
+          <button class="pbtn red" id="btnPawStrike">🐾 貓爪出擊！</button>
+        </div>
+        <div class="q-res" id="bResText"></div>
+        <button class="pbtn" id="btnBattleDone" style="display:none">返推銀機爆銀仔瀑布！</button>
+      </div>
+
+      <!-- Mode 3: 3-Stage Chain Wheel -->
+      <div id="questChainView" style="display:none">
+        <h3>🔥 大連續 3 關轉轉轉</h3>
+        <div class="chain-hdr">
+          <span id="cStageTxt">第 1 / 3 關</span>
+          <span id="cBankTxt">累積獎池: 0 銀</span>
+        </div>
+        <div class="wheel-stage">
+          <div class="w-ptr" id="cPtr"></div>
+          <canvas id="cWheel" width="254" height="254"></canvas>
+          <div class="w-center"><img src="sprites/milk_tea.png?v=5"></div>
+        </div>
+        <div class="q-res" id="cResText">停中「繼續!」即升下一關！</div>
+        <button class="pbtn red" id="btnSpinChain">🔥 轉第 1 關！</button>
+        <button class="pbtn" id="btnChainDone" style="display:none">領取累積銀仔瀑布！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Mini-game a (15s, 6 random pairs from 22 HK Cafe Dishes) -->
+  <div class="modal" id="mMini">
+    <div class="mcard">
+      <h3>🃏 港式茶點配對 (22 款隨機抽 6 對)</h3>
+      <div class="msub">15 秒內配中一對 +5 銀仔（配唔中都有 +2 安慰獎）</div>
+      <div class="mtop">
+        <span>⏱ <b id="mTimer">15</b>s</span>
+        <span>配中: <b id="mPairs">0</b>/6</span>
+        <span>獎金: +<b id="mReward">2</b> 銀</span>
+      </div>
+      <div class="mgrid" id="mGrid"></div>
+      <button class="pbtn" id="btnMiniDone" style="display:none">領取銀仔！</button>
+    </div>
+  </div>
+
+  <!-- Modal 3: Treasure Collection Book -->
+  <div class="modal" id="mBook">
+    <div class="mcard">
+      <h3>📖 貓咪寶物櫃 (每件加 5% 狩猟勝率！)</h3>
+      <div class="msub">推落閃亮膠囊收集貓棚架、貓窩同港式點心（呢個世界只有 Conrad 同 Regis 兩隻貓！）</div>
+      <div class="cgrid" id="cGrid"></div>
+      <button class="pbtn sec" id="btnBookClose">返回推銀機</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// === WEB AUDIO SYNTHESIZER ===
+let audioCtx = null, soundOn = true;
+function initAudio() {
+  if (!soundOn) return;
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}
+function playCoinDrop() {
+  if (!soundOn || !audioCtx) return;
+  const now = audioCtx.currentTime, base = 1780 + Math.random() * 380;
+  [base, base * 2.04].forEach((freq, i) => {
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = i === 0 ? 'sine' : 'triangle';
+    o.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(i === 0 ? 0.08 : 0.035, now);
+    g.gain.exponentialRampToValueAtTime(0.0008, now + 0.14);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(now); o.stop(now + 0.15);
+  });
+}
+function playRimPing() {
+  if (!soundOn || !audioCtx) return;
+  const now = audioCtx.currentTime;
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(2650, now);
+  o.frequency.exponentialRampToValueAtTime(1450, now + 0.09);
+  g.gain.setValueAtTime(0.09, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(now); o.stop(now + 0.11);
+}
+function playGutterDrop() {
+  if (!soundOn || !audioCtx) return;
+  const now = audioCtx.currentTime;
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(210, now);
+  o.frequency.exponentialRampToValueAtTime(95, now + 0.12);
+  g.gain.setValueAtTime(0.07, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(now); o.stop(now + 0.14);
+}
+function playCoinWin(combo) {
+  if (!soundOn || !audioCtx) return;
+  const now = audioCtx.currentTime;
+  const scale = [523, 587, 659, 784, 880, 1046, 1175, 1318, 1568];
+  const f = scale[Math.min(combo, scale.length - 1)] * (0.98 + Math.random() * 0.04);
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = 'triangle';
+  o.frequency.setValueAtTime(f, now);
+  o.frequency.exponentialRampToValueAtTime(f * 1.48, now + 0.13);
+  g.gain.setValueAtTime(0.11, now);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(now); o.stop(now + 0.19);
+}
+function playSlap() {
+  if (!soundOn || !audioCtx) return;
+  const now = audioCtx.currentTime;
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(150, now);
+  o.frequency.exponentialRampToValueAtTime(38, now + 0.22);
+  g.gain.setValueAtTime(0.20, now);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(now); o.stop(now + 0.25);
+}
+function playFanfare() {
+  if (!soundOn || !audioCtx) return;
+  const now = audioCtx.currentTime;
+  [523, 659, 784, 1046].forEach((f, idx) => {
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'triangle';
+    const t = now + idx * 0.075;
+    o.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(0.11, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + 0.34);
+  });
+}
+function playSlotTick() {
+  if (!soundOn || !audioCtx) return;
+  const now = audioCtx.currentTime;
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = 'square'; o.frequency.setValueAtTime(920, now);
+  g.gain.setValueAtTime(0.035, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(now); o.stop(now + 0.045);
+}
+function playHeartbeat(step) {
+  if (!soundOn || !audioCtx) return;
+  const now = audioCtx.currentTime;
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(95 + step * 18, now);
+  o.frequency.exponentialRampToValueAtTime(48, now + 0.11);
+  g.gain.setValueAtTime(0.18, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(now); o.stop(now + 0.14);
+}
+function playPegTick() {
+  if (!soundOn || !audioCtx) return;
+  const now = audioCtx.currentTime;
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = 'triangle'; o.frequency.setValueAtTime(1350, now);
+  o.frequency.exponentialRampToValueAtTime(620, now + 0.028);
+  g.gain.setValueAtTime(0.09, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(now); o.stop(now + 0.035);
+}
+
+// === CONFIG (v5: Rim Bounce + Mid-Table Stacking + Tighter Economy + 22 Dishes) ===
+const CFG = {
+  W: 422, H: 600,
+  WALL_L: 36, WALL_R: 386,
+  BACK_WALL_H: 118,
+  CHECKER_Y: 84,
+  CHECKER_INNER_HALF: 15,
+  CHECKER_RIM_HALF: 38,
+  PUSHER_MIN_Y: 148, PUSHER_MAX_Y: 234, PUSHER_SPEED: 1.75,
+  RAMP_Y: 466,
+  FRONT_EDGE_Y: 548,
+  COIN_R: 25,
+  BALL_R: 21,
+  CARD_R: 22,
+  BASE_MAX: 20,
+  REFILL_SEC: 30,
+  SLAP_CHARGE_MAX: 30,
+  SLAP_COOLDOWN_SEC: 45,
+  MINI_SEC: 15
+};
+
+const TREASURES = [
+  {id:'cat_tree',    name:'貓爬架',     tag:'貓咪傢俬', img:'sprites/cat_tree.png?v=5'},
+  {id:'cat_hammock', name:'貓吊床',     tag:'貓咪傢俬', img:'sprites/cat_hammock.png?v=5'},
+  {id:'cat_bed',     name:'軟綿貓窩',   tag:'貓咪傢俬', img:'sprites/cat_bed.png?v=5'},
+  {id:'cat_box',     name:'紙皮箱',     tag:'最愛玩具', img:'sprites/cat_box.png?v=5'},
+  {id:'tart',        name:'港式蛋撻',   tag:'茶點珍藏', img:'sprites/egg_tart.png?v=5'},
+  {id:'boloyau',     name:'冰火菠蘿油', tag:'茶點珍藏', img:'sprites/pineapple_bun_butter.png?v=5'}
+];
+
+const FOOD_PAIRS = [
+  {id:'egg_tart',       img:'sprites/egg_tart.png?v=5',             lb:'蛋撻'},
+  {id:'port_tart',      img:'sprites/portuguese_tart.png?v=5',      lb:'葡撻'},
+  {id:'milk_tea',       img:'sprites/milk_tea.png?v=5',             lb:'奶茶'},
+  {id:'thai_tea',       img:'sprites/thai_milk_tea.png?v=5',        lb:'泰式奶茶'},
+  {id:'yuenyeung',      img:'sprites/yuenyeung.png?v=5',            lb:'鴛鴦'},
+  {id:'lemon_tea',      img:'sprites/lemon_tea_iced.png?v=5',       lb:'凍檸茶'},
+  {id:'honey_lemon',    img:'sprites/honey_lemon.png?v=5',          lb:'蜜糖檸檬'},
+  {id:'lemon_cola',     img:'sprites/hot_lemon_cola.png?v=5',       lb:'熱檸樂'},
+  {id:'salted_soda',    img:'sprites/salted_lemon_soda.png?v=5',    lb:'鹹檸七'},
+  {id:'ice_soda',       img:'sprites/icecream_soda.png?v=5',        lb:'雪糕梳打'},
+  {id:'bolo_bun',       img:'sprites/pineapple_bun.png?v=5',        lb:'菠蘿包'},
+  {id:'bolo_yau',       img:'sprites/pineapple_bun_butter.png?v=5', lb:'菠蘿油'},
+  {id:'panda_bun',      img:'sprites/panda_bun.png?v=5',            lb:'熊貓包'},
+  {id:'porkchop_bun',   img:'sprites/porkchop_bun.png?v=5',         lb:'豬扒包'},
+  {id:'french_toast',   img:'sprites/french_toast.png?v=5',         lb:'西多士'},
+  {id:'ice_toast',      img:'sprites/icecream_french_toast.png?v=5',lb:'雪糕西多士'},
+  {id:'cond_toast',     img:'sprites/condensed_milk_toast.png?v=5', lb:'奶油多'},
+  {id:'cha_jau',        img:'sprites/cha_jau.png?v=5',              lb:'茶走'},
+  {id:'luncheon_nood',  img:'sprites/luncheon_noodles.png?v=5',     lb:'餐蛋麵'},
+  {id:'macaroni_ham',   img:'sprites/macaroni_ham.png?v=5',         lb:'火腿通粉'},
+  {id:'satay_beef',     img:'sprites/satay_beef_noodles.png?v=5',   lb:'沙嗲牛肉麵'},
+  {id:'sg_vermicelli',  img:'sprites/sg_vermicelli.png?v=5',        lb:'星洲炒米'}
+];
+
+const SLOT_ICONS = [
+  {id:'cat',  img:'sprites/lucky_cat.png?v=5'},
+  {id:'tart', img:'sprites/egg_tart.png?v=5'},
+  {id:'tea',  img:'sprites/milk_tea.png?v=5'},
+  {id:'bun',  img:'sprites/pineapple_bun.png?v=5'}
+];
+
+const SPR = {};
+TREASURES.forEach(t => {
+  const im = new Image();
+  im.src = t.img;
+  SPR[t.id] = im;
+});
+
+const SAVE_KEY = 'paws_coins_proto_save_v5';
+let state, banTimer = null, conradTimer = null, holdActive = false, holdX = 211, holdAcc = 0, saveAcc = 0;
+
+function saveProgress() {
+  try {
+    if (!state || new URLSearchParams(location.search).get('shot') || new URLSearchParams(location.search).get('sim')) return;
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      v: 5,
+      base: state.base,
+      reserve: state.reserve,
+      ballProg: state.ballProg,
+      savedQuests: state.savedQuests,
+      savedMinis: state.savedMinis,
+      pushedTotal: state.pushedTotal,
+      gutterLost: state.gutterLost,
+      slapCharge: state.slapCharge,
+      unlockedCards: state.unlockedCards
+    }));
+  } catch (e) {}
+}
+
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (!d || d.v !== 5) return;
+    if (typeof d.base === 'number') state.base = Math.max(0, Math.min(CFG.BASE_MAX, d.base));
+    if (typeof d.reserve === 'number') state.reserve = Math.max(0, d.reserve);
+    if (typeof d.ballProg === 'number') state.ballProg = Math.max(0, Math.min(4, d.ballProg));
+    if (typeof d.savedQuests === 'number') state.savedQuests = Math.max(0, d.savedQuests);
+    if (typeof d.savedMinis === 'number') state.savedMinis = Math.max(0, d.savedMinis);
+    if (typeof d.pushedTotal === 'number') state.pushedTotal = Math.max(0, d.pushedTotal);
+    if (typeof d.gutterLost === 'number') state.gutterLost = Math.max(0, d.gutterLost);
+    if (typeof d.slapCharge === 'number') state.slapCharge = Math.max(0, Math.min(CFG.SLAP_CHARGE_MAX, d.slapCharge));
+    if (d.unlockedCards && typeof d.unlockedCards === 'object') state.unlockedCards = d.unlockedCards;
+  } catch (e) {}
+}
+
+function resetState(useSave = true) {
+  state = {
+    base: 20, reserve: 30, refillAcc: 0,
+    spendReserveFirst: false,
+    autoPour: false, autoAcc: 0,
+    wallTimer: 0,
+    slapCharge: 0, slapCooldown: 0, slapNoChargeTimer: 0,
+    ballProg: 0,
+    savedQuests: 0, savedMinis: 0, cardProg: 0,
+    unlockedCards: {},
+    pusherPhase: 0, pusherY: CFG.PUSHER_MIN_Y, prevPusherY: CFG.PUSHER_MIN_Y,
+    checkerX: 211, checkerDir: 1, slotSpinning: false, slotCooldown: 0,
+    showerQueue: 0, showerAcc: 0,
+    combo: 0, comboTimer: 0, bestCombo: 0,
+    items: [], particles: [], fx: [],
+    elapsed: 0, coinsIn: 0, coinsOut: 0, pushedTotal: 0, gutterLost: 0,
+    slotTriggers: 0, rimBounces: 0, maxLayerSeen: 0
+  };
+  seedTable();
+  const qs = new URLSearchParams(location.search);
+  if (useSave && !qs.get('shot') && !qs.get('sim')) loadProgress();
+  renderHUD();
+  renderBook();
+}
+
+function seedTable() {
+  // Upper shelf starter coins
+  for (let i = 0; i < 6; i++) {
+    const x = CFG.WALL_L + 40 + (i % 3) * 112 + (Math.random() * 20 - 10);
+    const y = CFG.PUSHER_MIN_Y + 22 + Math.floor(i / 3) * 32;
+    state.items.push({type:'coin', tier:'upper', x, y, vx:0, vy:0, z:0, vz:0, r:CFG.COIN_R, layer:0, checked:true, dropping:false});
+  }
+  // Lower deck base coins
+  for (let i = 0; i < 24; i++) {
+    const x = CFG.WALL_L + 36 + Math.random() * (CFG.WALL_R - CFG.WALL_L - 72);
+    const y = CFG.PUSHER_MAX_Y + 28 + Math.random() * (CFG.FRONT_EDGE_Y - CFG.PUSHER_MAX_Y - 46);
+    state.items.push({type:'coin', tier:'lower', x, y, vx:0, vy:0, z:0, vz:0, r:CFG.COIN_R, layer:0, checked:true, dropping:false});
+  }
+  // Mid-table & ramp stacked piles (layer 1 & 2) so 3D depth is visible right away
+  [[148, 338], [242, 355], [198, 468], [292, 482]].forEach(([sx, sy], idx) => {
+    state.items.push({type:'coin', tier:'lower', x:sx, y:sy, vx:0, vy:0, z:0, vz:0, r:CFG.COIN_R, layer:0, checked:true, dropping:false});
+    state.items.push({type:'coin', tier:'lower', x:sx+5, y:sy-4, vx:0, vy:0, z:0, vz:0, r:CFG.COIN_R, layer:1, checked:true, dropping:false});
+    if (idx % 2 === 0) {
+      state.items.push({type:'coin', tier:'lower', x:sx+8, y:sy-7, vx:0, vy:0, z:0, vz:0, r:CFG.COIN_R, layer:2, checked:true, dropping:false});
+      state.maxLayerSeen = 2;
+    }
+  });
+  state.items.push({type:'ball', tier:'lower', x:218, y:432, vx:0, vy:0, z:0, vz:0, r:CFG.BALL_R, color:'#e74c3c', layer:0, dropping:false});
+  state.items.push({type:'card', tier:'lower', x:126, y:408, vx:0, vy:0, z:0, vz:0, r:CFG.CARD_R, layer:0, treasureId:'cat_tree', dropping:false});
+  for (let k = 0; k < 8; k++) resolveCollisions();
+}
+
+function showBanner(title, sub) {
+  document.getElementById('banTitle').textContent = title;
+  document.getElementById('banSub').textContent = sub;
+  const el = document.getElementById('banner');
+  el.classList.add('show');
+  clearTimeout(banTimer);
+  banTimer = setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+function shakeCabinet() {
+  const p = document.getElementById('phone');
+  p.classList.remove('shake');
+  void p.offsetWidth;
+  p.classList.add('shake');
+}
+
+function animateConradPour(ms = 600) {
+  const el = document.getElementById('conradSpr');
+  el.src = 'sprites/conrad_pour.png?v=5';
+  el.classList.add('pour');
+  clearTimeout(conradTimer);
+  conradTimer = setTimeout(() => {
+    el.src = 'sprites/conrad_idle.png?v=5';
+    el.classList.remove('pour');
+  }, ms);
+}
+
+function spawnSparks(x, y, col, n = 6) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, sp = 35 + Math.random() * 95;
+    state.particles.push({x, y, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp - 30, col, t: 0.42 + Math.random()*0.22, sz: 2.5 + Math.random()*2});
+  }
+}
+
+// === DROP SILVER COIN DOWN BACK WALL CHUTE ===
+function dropCoinAt(x, free = false) {
+  if (!free) {
+    if (state.spendReserveFirst) {
+      if (state.reserve > 0) state.reserve--;
+      else if (state.base > 0) state.base--;
+      else return false;
+    } else {
+      if (state.base > 0) state.base--;
+      else if (state.reserve > 0) state.reserve--;
+      else return false;
+    }
+    state.coinsIn++;
+  }
+  const cx = Math.max(CFG.WALL_L + CFG.COIN_R + 4, Math.min(CFG.WALL_R - CFG.COIN_R - 4, x));
+  const landY = Math.max(CFG.PUSHER_MIN_Y + 14, state.pusherY - 26);
+  state.items.push({
+    type: 'coin',
+    tier: 'chute',
+    dropping: true,
+    checked: false,
+    x: cx + (Math.random() - 0.5) * 4,
+    y: 16,
+    targetY: landY,
+    vx: 0,
+    vy: 240,
+    z: 0, vz: 0,
+    r: CFG.COIN_R,
+    layer: 0
+  });
+  animateConradPour(380);
+  return true;
+}
+
+function triggerCoinShower(count, label = '銀仔大瀑布！') {
+  state.showerQueue += count;
+  showBanner('🌧 SILVER SHOWER!', `${label} (+${count} 銀仔傾瀉!)`);
+  animateConradPour(Math.max(900, count * 80));
+  playFanfare();
+  shakeCabinet();
+}
+
+function spawnBallOnTable() {
+  const cols = ['#e74c3c','#f1c40f','#3498db','#9b59b6','#2ecc71'];
+  const x = CFG.WALL_L + 48 + Math.random() * (CFG.WALL_R - CFG.WALL_L - 96);
+  state.items.push({type:'ball', tier:'lower', dropping:false, x, y: CFG.PUSHER_MAX_Y + 26, vx:0, vy:55, z:28, vz:-80, r:CFG.BALL_R, color: cols[Math.floor(Math.random()*cols.length)], layer:0});
+}
+function spawnCardOnTable() {
+  const x = CFG.WALL_L + 48 + Math.random() * (CFG.WALL_R - CFG.WALL_L - 96);
+  const missing = TREASURES.filter(t => !state.unlockedCards[t.id]);
+  const pick = missing.length ? missing[Math.floor(Math.random()*missing.length)] : TREASURES[Math.floor(Math.random()*TREASURES.length)];
+  state.items.push({type:'card', tier:'lower', dropping:false, x, y: CFG.PUSHER_MAX_Y + 28, vx:0, vy:50, z:28, vz:-80, r:CFG.CARD_R, layer:0, treasureId: pick.id});
+}
+
+// === LIVE 3-REEL CHECKER SLOT (TIGHTER BONUS ODDS: 70% MISS!) ===
+function setReelImg(idx, iconObj) {
+  const img = document.querySelector(`#r${idx} img`);
+  if (img) img.src = iconObj.img;
+}
+function triggerCheckerSlot() {
+  if (state.slotSpinning || state.slotCooldown > 0) return;
+  state.slotSpinning = true;
+  state.slotTriggers++;
+  document.getElementById('uiSlotMsg').textContent = '✨ 正中感應槽！轉動中...';
+  const rEls = [0,1,2].map(i => document.getElementById('r' + i));
+  const wrap = document.getElementById('reelsWrap');
+  rEls.forEach(el => { el.classList.remove('slow'); el.classList.add('spin'); });
+
+  // Tighter odds: 6% Catx3 (+5), 4% Tartx3 (Ball), 4% Teax3 (10s Wall), 16% 2-match (+2), 70% miss!
+  const roll = Math.random();
+  let res;
+  if (roll < 0.06) res = [SLOT_ICONS[0], SLOT_ICONS[0], SLOT_ICONS[0]];
+  else if (roll < 0.10) res = [SLOT_ICONS[1], SLOT_ICONS[1], SLOT_ICONS[1]];
+  else if (roll < 0.14) res = [SLOT_ICONS[2], SLOT_ICONS[2], SLOT_ICONS[2]];
+  else if (roll < 0.30) {
+    const a = SLOT_ICONS[Math.floor(Math.random()*SLOT_ICONS.length)];
+    const b = SLOT_ICONS[(SLOT_ICONS.indexOf(a)+1+Math.floor(Math.random()*2))%SLOT_ICONS.length];
+    res = [a, a, b];
+  } else if (roll < 0.48) {
+    // Reach miss tease (first 2 match, 3rd misses -> no prize!)
+    const a = SLOT_ICONS[0], b = SLOT_ICONS[3];
+    res = [a, a, b];
+  } else {
+    res = [SLOT_ICONS[0], SLOT_ICONS[1], SLOT_ICONS[3]];
+  }
+
+  let ticks = 0;
+  const spinIv = setInterval(() => {
+    ticks++;
+    for (let i = 0; i < 3; i++) {
+      if (rEls[i].classList.contains('spin')) {
+        setReelImg(i, SLOT_ICONS[Math.floor(Math.random()*SLOT_ICONS.length)]);
+      }
+    }
+    if (ticks % 2 === 0) playSlotTick();
+    if (ticks === 5) { rEls[0].classList.remove('spin'); setReelImg(0, res[0]); }
+    if (ticks === 10) {
+      clearInterval(spinIv);
+      rEls[1].classList.remove('spin'); setReelImg(1, res[1]);
+      if (res[0].id === res[1].id) {
+        wrap.classList.add('reach');
+        rEls[2].classList.remove('spin'); rEls[2].classList.add('slow');
+        document.getElementById('uiSlotMsg').textContent = '💓 聽牌 REACH!! 差一格!';
+        let step = 0;
+        [180, 380, 620, 900].forEach((ms, idx) => {
+          setTimeout(() => {
+            setReelImg(2, SLOT_ICONS[(SLOT_ICONS.indexOf(res[0]) + idx + 1) % SLOT_ICONS.length]);
+            playHeartbeat(++step);
+          }, ms);
+        });
+        setTimeout(() => {
+          wrap.classList.remove('reach'); rEls[2].classList.remove('slow');
+          setReelImg(2, res[2]); finishSlotResult(res, roll < 0.30);
+        }, 1150);
+      } else {
+        rEls[2].classList.remove('spin'); setReelImg(2, res[2]); finishSlotResult(res, roll < 0.30);
+      }
+    }
+  }, 60);
+}
+
+function finishSlotResult(res, allowPairWin) {
+  if (res[0].id === res[1].id && res[1].id === res[2].id) {
+    if (res[0].id === 'cat') {
+      document.getElementById('uiSlotMsg').textContent = '🎉 招財貓 3 連中！+5 銀';
+      triggerCoinShower(5, '招財貓 3 連中！');
+    } else if (res[0].id === 'tart') {
+      document.getElementById('uiSlotMsg').textContent = '🔮 蛋撻 3 連中！跌任務球';
+      spawnBallOnTable(); playFanfare();
+      showBanner('🔮 QUEST BALL!', '任務球跌落檯面！');
+    } else {
+      state.wallTimer = Math.max(state.wallTimer, 10);
+      document.getElementById('uiSlotMsg').textContent = '🧱 奶茶 3 連中！防漏 10秒';
+      playFanfare();
+      showBanner('🧱 SIDE WALLS UP!', '10 秒防漏銀仔側欄！');
+    }
+  } else if (allowPairWin && (res[0].id === res[1].id || res[1].id === res[2].id || res[0].id === res[2].id)) {
+    document.getElementById('uiSlotMsg').textContent = '✨ 聽牌小獎！+2 銀仔';
+    state.showerQueue += 2;
+    playCoinWin(2);
+  } else {
+    document.getElementById('uiSlotMsg').textContent = '差少少唔中！再瞄感應槽';
+  }
+  state.slotSpinning = false;
+  state.slotCooldown = 1.6;
+}
+
+// === PHYSICS STEP (CHUTE RIM BOUNCE + MID-TABLE STACKING + DYNAMIC COLLAPSE) ===
+function stepPhysics(dt) {
+  state.elapsed += dt;
+  saveAcc += dt;
+  if (saveAcc >= 5) { saveAcc = 0; saveProgress(); }
+
+  if (state.wallTimer > 0) state.wallTimer = Math.max(0, state.wallTimer - dt);
+  if (state.slotCooldown > 0) state.slotCooldown = Math.max(0, state.slotCooldown - dt);
+  if (state.slapCooldown > 0) state.slapCooldown = Math.max(0, state.slapCooldown - dt);
+  if (state.slapNoChargeTimer > 0) state.slapNoChargeTimer = Math.max(0, state.slapNoChargeTimer - dt);
+  if (state.comboTimer > 0) {
+    state.comboTimer -= dt;
+    if (state.comboTimer <= 0) state.combo = 0;
+  }
+
+  if (state.base < CFG.BASE_MAX) {
+    state.refillAcc += dt;
+    while (state.refillAcc >= CFG.REFILL_SEC && state.base < CFG.BASE_MAX) {
+      state.refillAcc -= CFG.REFILL_SEC;
+      state.base++;
+    }
+  } else state.refillAcc = 0;
+
+  if (holdActive) {
+    holdAcc += dt;
+    if (holdAcc >= 0.28) { holdAcc = 0; dropCoinAt(holdX); }
+  } else if (state.autoPour) {
+    state.autoAcc += dt;
+    if (state.autoAcc >= 0.65) {
+      state.autoAcc = 0;
+      dropCoinAt(state.checkerX + (Math.random()-0.5)*36);
+    }
+  }
+
+  if (state.showerQueue > 0) {
+    state.showerAcc += dt;
+    while (state.showerAcc >= 0.11 && state.showerQueue > 0) {
+      state.showerAcc -= 0.11;
+      state.showerQueue--;
+      dropCoinAt(CFG.WALL_L + 40 + Math.random()*(CFG.WALL_R - CFG.WALL_L - 80), true);
+    }
+  }
+
+  state.prevPusherY = state.pusherY;
+  state.pusherPhase += dt * CFG.PUSHER_SPEED;
+  const s = (Math.sin(state.pusherPhase) + 1) * 0.5;
+  state.pusherY = CFG.PUSHER_MIN_Y + s * (CFG.PUSHER_MAX_Y - CFG.PUSHER_MIN_Y);
+  const pusherDy = state.pusherY - state.prevPusherY;
+
+  state.checkerX += state.checkerDir * 72 * dt;
+  if (state.checkerX > CFG.WALL_R - 46) state.checkerDir = -1;
+  if (state.checkerX < CFG.WALL_L + 46) state.checkerDir = 1;
+
+  for (const it of state.items) {
+    if (it.falling) {
+      it.vyFall = (it.vyFall || 80) + 620 * dt;
+      it.y += it.vyFall * dt;
+      continue;
+    }
+    if (it.gutterFall) {
+      it.vxFall = (it.vxFall || (it.x < CFG.W/2 ? -140 : 140));
+      it.x += it.vxFall * dt;
+      it.y += 140 * dt;
+      it.z = Math.max(-24, (it.z || 0) - 180 * dt);
+      continue;
+    }
+
+    // Layer 1: Falling vertically down the back wall chute WITH REALISTIC RIM BOUNCE!
+    if (it.dropping) {
+      it.vy += 520 * dt;
+      it.x += it.vx * dt;
+      it.y += it.vy * dt;
+      // Bounce off inner side walls during chute arc
+      if (it.x < CFG.WALL_L + it.r) { it.x = CFG.WALL_L + it.r; it.vx = Math.abs(it.vx) * 0.7; }
+      if (it.x > CFG.WALL_R - it.r) { it.x = CFG.WALL_R - it.r; it.vx = -Math.abs(it.vx) * 0.7; }
+
+      if (!it.checked && it.y >= CFG.CHECKER_Y - 10 && it.y <= CFG.CHECKER_Y + 12) {
+        const dx = it.x - state.checkerX;
+        const adx = Math.abs(dx);
+        if (adx <= CFG.CHECKER_INNER_HALF) {
+          // Clean center hit!
+          it.checked = true;
+          spawnSparks(it.x, CFG.CHECKER_Y, '#ffd977', 7);
+          triggerCheckerSlot();
+        } else if (adx <= CFG.CHECKER_RIM_HALF) {
+          // Off-center hit -> RIM BOUNCE! Deflects sideways & upward!
+          it.checked = true;
+          state.rimBounces++;
+          it.vx = (dx < 0 ? -1 : 1) * (135 + Math.random() * 75);
+          it.vy = -95;
+          playRimPing();
+          spawnSparks(it.x, CFG.CHECKER_Y - 4, '#ffffff', 5);
+          state.fx.push({x: it.x, y: CFG.CHECKER_Y - 14, txt:'彈邊!', col:'#cbd5e1', t:0.55});
+        }
+      }
+      if (it.y >= it.targetY) {
+        it.y = it.targetY;
+        it.dropping = false;
+        it.tier = 'upper';
+        it.vy = 18;
+        it.vx *= 0.25;
+        it.z = 10; it.vz = -60;
+        playCoinDrop();
+        spawnSparks(it.x, it.y, '#eef3f8', 3);
+      }
+      continue;
+    }
+
+    if (it.z > 0 || it.vz !== 0) {
+      it.vz -= 520 * dt;
+      it.z += it.vz * dt;
+      if (it.z <= 0) {
+        it.z = 0;
+        if (Math.abs(it.vz) > 55) {
+          it.vz = -it.vz * 0.30;
+          playCoinDrop();
+          spawnSparks(it.x, it.y, '#eef3f8', 3);
+        } else it.vz = 0;
+      }
+    }
+
+    it.x += it.vx * dt;
+    it.y += it.vy * dt;
+
+    const onRamp = it.tier === 'lower' && it.y > CFG.RAMP_Y;
+    if (onRamp && it.vy > 0) it.vy = Math.max(0, it.vy - 24 * dt);
+    const damp = Math.pow(onRamp ? 0.032 : 0.045, dt);
+    it.vx *= damp; it.vy *= damp;
+
+    if (it.tier === 'upper') {
+      if (pusherDy > 0) it.y += pusherDy * 0.94;
+      if (it.y < CFG.PUSHER_MIN_Y + 8) it.y = CFG.PUSHER_MIN_Y + 8;
+      if (it.y > state.pusherY - 4) {
+        it.tier = 'lower';
+        it.z = 20; it.vz = -40;
+        it.vy = Math.max(it.vy, 55);
+      }
+    } else if (it.tier === 'lower') {
+      if (it.y - it.r < state.pusherY && pusherDy > 0) {
+        it.y = state.pusherY + it.r + 0.5;
+        it.vy = Math.max(it.vy, (pusherDy / Math.max(dt, 0.008)) * 0.95);
+      }
+    }
+  }
+
+  for (let p = 0; p < 3; p++) resolveCollisions();
+
+  // Dynamic support collapse: if a stacked coin (layer > 0) loses support underneath, drop down!
+  for (const it of state.items) {
+    if (it.type !== 'coin' || it.tier !== 'lower' || (it.layer || 0) <= 0 || it.falling || it.gutterFall) continue;
+    const needLayer = it.layer - 1;
+    let supported = false;
+    for (const u of state.items) {
+      if (u === it || u.type !== 'coin' || u.tier !== 'lower' || (u.layer || 0) !== needLayer || u.falling || u.gutterFall) continue;
+      const dx = u.x - it.x, dy = u.y - it.y;
+      if (dx*dx + dy*dy < (CFG.COIN_R * 1.45) * (CFG.COIN_R * 1.45)) { supported = true; break; }
+    }
+    if (!supported) {
+      it.layer--;
+      it.z = (it.z || 0) + 6;
+      it.vz = -35;
+      playCoinDrop();
+    }
+  }
+
+  const keep = [];
+  for (const it of state.items) {
+    if (it.falling) { if (it.y < CFG.H + 30) keep.push(it); continue; }
+    if (it.gutterFall) { if (it.x > -30 && it.x < CFG.W + 30 && it.y < CFG.H + 20) keep.push(it); continue; }
+    if (it.dropping) { keep.push(it); continue; }
+
+    if (it.tier === 'upper') {
+      it.x = Math.max(CFG.WALL_L + it.r * 0.85, Math.min(CFG.WALL_R - it.r * 0.85, it.x));
+    } else {
+      if (state.wallTimer <= 0 && it.type === 'coin') {
+        if (it.x < CFG.WALL_L - 4 || it.x > CFG.WALL_R + 4) {
+          it.gutterFall = true;
+          it.vxFall = it.x < CFG.W / 2 ? -140 : 140;
+          state.gutterLost++;
+          playGutterDrop();
+          state.fx.push({x: it.x < CFG.W/2 ? CFG.WALL_L - 8 : CFG.WALL_R + 8, y: it.y, txt:'側坑', col:'#95a5a6', t:0.65});
+          keep.push(it);
+          continue;
+        }
+      } else {
+        it.x = Math.max(CFG.WALL_L + it.r * 0.85, Math.min(CFG.WALL_R - it.r * 0.85, it.x));
+      }
+    }
+
+    if (it.y > CFG.FRONT_EDGE_Y) {
+      it.falling = true;
+      it.vyFall = 75;
+      onItemCollected(it);
+      keep.push(it);
+      continue;
+    }
+    keep.push(it);
+  }
+  state.items = keep;
+
+  for (const p of state.particles) { p.x += p.vx*dt; p.y += p.vy*dt; p.vy += 260*dt; p.t -= dt; }
+  state.particles = state.particles.filter(p => p.t > 0);
+  for (const f of state.fx) { f.y -= 34*dt; f.t -= dt; }
+  state.fx = state.fx.filter(f => f.t > 0);
+}
+
+// === MID-TABLE + RAMP STACKING & HEAVY MULTI-LAYER PHYSICS ===
+function resolveCollisions() {
+  const arr = state.items, n = arr.length;
+  for (let i = 0; i < n; i++) {
+    const a = arr[i];
+    if (a.falling || a.gutterFall || a.dropping || a.z > 12) continue;
+    for (let j = i + 1; j < n; j++) {
+      const b = arr[j];
+      if (b.falling || b.gutterFall || b.dropping || b.z > 12) continue;
+      if (a.tier !== b.tier) continue;
+
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const d2 = dx*dx + dy*dy;
+      const rawMinD = a.r + b.r;
+      if (d2 >= rawMinD * rawMinD || d2 < 0.0001) continue;
+      const d = Math.sqrt(d2);
+
+      // Mid-table AND ramp stacking up to layer 3!
+      if (a.type === 'coin' && b.type === 'coin' && a.tier === 'lower') {
+        const front = a.y > b.y ? a : b;
+        const rear = a.y > b.y ? b : a;
+        if (d < rawMinD * 0.88 && rear.layer <= front.layer && front.layer < 3) {
+          rear.layer = Math.min(3, front.layer + 1);
+          if (rear.layer > state.maxLayerSeen) state.maxLayerSeen = rear.layer;
+        }
+      }
+
+      const overlapFactor = (a.type === 'coin' && b.type === 'coin' && a.layer !== b.layer) ? 0.65 : 0.96;
+      const minD = rawMinD * overlapFactor;
+      if (d >= minD) continue;
+
+      const ov = (minD - d) * 0.52;
+      const nx = dx / d, ny = dy / d;
+
+      const massA = 1 + (a.layer || 0) * 0.55 + (a.y > CFG.RAMP_Y ? 0.25 : 0);
+      const massB = 1 + (b.layer || 0) * 0.55 + (b.y > CFG.RAMP_Y ? 0.25 : 0);
+      const tot = massA + massB;
+      const wA = massB / tot, wB = massA / tot;
+
+      const latA = (massB > massA && a.y < b.y) ? 1.06 : 1.0;
+      const latB = (massA > massB && b.y < a.y) ? 1.06 : 1.0;
+
+      a.x -= nx * ov * wA * 2 * latA; a.y -= ny * ov * wA * 2;
+      b.x += nx * ov * wB * 2 * latB; b.y += ny * ov * wB * 2;
+
+      if (a.y < b.y && a.vy > b.vy) {
+        const transfer = 0.78 / massB;
+        b.vy += (a.vy - b.vy) * transfer;
+        b.vx += nx * Math.abs(a.vy) * 0.08;
+      } else if (b.y < a.y && b.vy > a.vy) {
+        const transfer = 0.78 / massA;
+        a.vy += (b.vy - a.vy) * transfer;
+        a.vx += -nx * Math.abs(b.vy) * 0.08;
+      }
+    }
+  }
+}
+
+function onItemCollected(it) {
+  if (it.type === 'coin') {
+    state.reserve++;
+    state.coinsOut++;
+    state.pushedTotal++;
+    state.cardProg++;
+    if (state.slapNoChargeTimer <= 0) {
+      state.slapCharge = Math.min(CFG.SLAP_CHARGE_MAX, state.slapCharge + 1);
+    }
+    state.combo++;
+    state.comboTimer = 0.85;
+    if (state.combo > state.bestCombo) state.bestCombo = state.combo;
+    playCoinWin(state.combo - 1);
+    spawnSparks(it.x, CFG.FRONT_EDGE_Y, state.combo >= 4 ? '#ffd977' : '#e6edf5', state.combo >= 4 ? 9 : 4);
+    const label = state.combo >= 4 ? `🔥 ×${state.combo} 連跌!` : '+1 銀';
+    state.fx.push({x: it.x, y: CFG.FRONT_EDGE_Y - 10, txt: label, col: state.combo >= 4 ? '#ffd977' : '#eef3f8', t: 0.85});
+    if (state.cardProg >= 16) { state.cardProg = 0; spawnCardOnTable(); }
+    saveProgress();
+  } else if (it.type === 'ball') {
+    state.ballProg++;
+    state.savedMinis++;
+    playFanfare();
+    spawnSparks(it.x, CFG.FRONT_EDGE_Y, '#ffd977', 14);
+    if (state.ballProg >= 5) {
+      state.ballProg = 0;
+      state.savedQuests++;
+      shakeCabinet();
+      showBanner('👑 5 球任務解鎖!', '撳右邊「5球任務」轉轉轉！');
+    } else {
+      state.fx.push({x: it.x, y: CFG.FRONT_EDGE_Y - 14, txt:`🔮 任務球 ${state.ballProg}/5!`, col:'#ffd977', t:1.2});
+    }
+    saveProgress();
+  } else if (it.type === 'card') {
+    const pick = TREASURES.find(t => t.id === it.treasureId) || TREASURES[0];
+    const isNew = !state.unlockedCards[pick.id];
+    state.unlockedCards[pick.id] = (state.unlockedCards[pick.id] || 0) + 1;
+    if (!isNew) state.reserve += 3;
+    playFanfare();
+    spawnSparks(it.x, CFG.FRONT_EDGE_Y, '#a8e6cf', 14);
+    showBanner(isNew ? `✨ 新寶物: ${pick.name}` : `📖 ${pick.name} +3 銀`, isNew ? '狩猟勝率 +5%!' : '重複寶物自動換銀仔！');
+    renderBook();
+    saveProgress();
+  }
+}
+
+// === 3D LAYERED CANVAS RENDER ===
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+function resizeCanvas() {
+  if (cv.width !== CFG.W) cv.width = CFG.W;
+  if (cv.height !== CFG.H) cv.height = CFG.H;
+  draw();
+}
+
+function draw() {
+  ctx.clearRect(0, 0, CFG.W, CFG.H);
+
+  // LAYER 1: BACK VERTICAL WALL & DROP CHUTE
+  const bw = ctx.createLinearGradient(0, 0, 0, CFG.BACK_WALL_H);
+  bw.addColorStop(0, '#2c1b10'); bw.addColorStop(1, '#492d1b');
+  ctx.fillStyle = bw;
+  ctx.fillRect(0, 0, CFG.W, CFG.BACK_WALL_H);
+
+  ctx.strokeStyle = 'rgba(217,164,91,0.18)'; ctx.lineWidth = 2;
+  for (let gx = CFG.WALL_L + 35; gx < CFG.WALL_R - 20; gx += 46) {
+    ctx.beginPath(); ctx.moveTo(gx, 10); ctx.lineTo(gx, CFG.BACK_WALL_H - 4); ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(233,178,63,.5)'; ctx.setLineDash([5,5]);
+  ctx.strokeRect(CFG.WALL_L + 46, 8, CFG.WALL_R - CFG.WALL_L - 92, 46);
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#fff4d6'; ctx.font = 'bold 11.5px "PingFang HK",sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('▼ 瞄準中間落幣 · 撞邊會彈走 ▼', CFG.W/2 + 8, 35);
+
+  // Moving Checker Slot ON BACK VERTICAL WALL (Narrow center gate + 2 metallic rim bumpers!)
+  ctx.fillStyle = 'rgba(233,178,63,0.14)';
+  ctx.fillRect(CFG.WALL_L + 6, CFG.CHECKER_Y - 12, CFG.WALL_R - CFG.WALL_L - 12, 24);
+  // Two solid metallic bumper pegs at ±22px
+  [-24, 24].forEach(ox => {
+    ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#3d2616'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(state.checkerX + ox, CFG.CHECKER_Y, 7, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  });
+  // Narrow glowing center gate (±15px)
+  ctx.fillStyle = '#c8553d'; ctx.strokeStyle = '#ffd977'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.roundRect(state.checkerX - 16, CFG.CHECKER_Y - 12, 32, 24, 6); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff4d6'; ctx.font = 'bold 12px sans-serif';
+  ctx.fillText('🎰', state.checkerX, CFG.CHECKER_Y + 4.5);
+
+  ctx.fillStyle = '#180e08';
+  ctx.fillRect(0, CFG.BACK_WALL_H, CFG.W, CFG.PUSHER_MIN_Y - CFG.BACK_WALL_H);
+
+  // LAYER 3 BASE: LOWER DECK + RECESSED SIDE GUTTERS
+  if (state.wallTimer > 0) {
+    ctx.fillStyle = '#3a2415';
+    ctx.fillRect(0, CFG.PUSHER_MIN_Y, CFG.WALL_L, CFG.FRONT_EDGE_Y - CFG.PUSHER_MIN_Y);
+    ctx.fillRect(CFG.WALL_R, CFG.PUSHER_MIN_Y, CFG.W - CFG.WALL_R, CFG.FRONT_EDGE_Y - CFG.PUSHER_MIN_Y);
+    ctx.fillStyle = '#e9b23f';
+    ctx.fillRect(CFG.WALL_L - 8, CFG.PUSHER_MAX_Y + 12, 8, CFG.FRONT_EDGE_Y - CFG.PUSHER_MAX_Y - 12);
+    ctx.fillRect(CFG.WALL_R, CFG.PUSHER_MAX_Y + 12, 8, CFG.FRONT_EDGE_Y - CFG.PUSHER_MAX_Y - 12);
+  } else {
+    ctx.fillStyle = '#0d0704';
+    ctx.fillRect(0, CFG.PUSHER_MIN_Y, CFG.WALL_L, CFG.FRONT_EDGE_Y - CFG.PUSHER_MIN_Y);
+    ctx.fillRect(CFG.WALL_R, CFG.PUSHER_MIN_Y, CFG.W - CFG.WALL_R, CFG.FRONT_EDGE_Y - CFG.PUSHER_MIN_Y);
+    ctx.fillStyle = '#2b1a10';
+    ctx.fillRect(CFG.WALL_L - 6, CFG.PUSHER_MAX_Y + 16, 6, CFG.FRONT_EDGE_Y - CFG.PUSHER_MAX_Y - 16);
+    ctx.fillRect(CFG.WALL_R, CFG.PUSHER_MAX_Y + 16, 6, CFG.FRONT_EDGE_Y - CFG.PUSHER_MAX_Y - 16);
+    ctx.fillStyle = 'rgba(200,85,61,0.75)'; ctx.font = 'bold 10px "PingFang HK",sans-serif';
+    ctx.fillText('側', 16, 360); ctx.fillText('坑', 16, 376);
+    ctx.fillText('側', CFG.W - 16, 360); ctx.fillText('坑', CFG.W - 16, 376);
+  }
+
+  const lg = ctx.createLinearGradient(0, CFG.PUSHER_MAX_Y, 0, CFG.RAMP_Y);
+  lg.addColorStop(0, '#375843'); lg.addColorStop(1, '#2b4735');
+  ctx.fillStyle = lg;
+  ctx.fillRect(CFG.WALL_L, CFG.PUSHER_MIN_Y, CFG.WALL_R - CFG.WALL_L, CFG.RAMP_Y - CFG.PUSHER_MIN_Y);
+
+  const rg = ctx.createLinearGradient(0, CFG.RAMP_Y, 0, CFG.FRONT_EDGE_Y);
+  rg.addColorStop(0, '#2b4735'); rg.addColorStop(0.55, '#3b6149'); rg.addColorStop(1, '#588265');
+  ctx.fillStyle = rg;
+  ctx.fillRect(CFG.WALL_L, CFG.RAMP_Y, CFG.WALL_R - CFG.WALL_L, CFG.FRONT_EDGE_Y - CFG.RAMP_Y);
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(CFG.WALL_L, CFG.RAMP_Y); ctx.lineTo(CFG.WALL_R, CFG.RAMP_Y); ctx.stroke();
+  for (let rx = CFG.WALL_L + 40; rx < CFG.WALL_R - 20; rx += 55) {
+    ctx.beginPath(); ctx.moveTo(rx, CFG.RAMP_Y + 4); ctx.lineTo(rx, CFG.FRONT_EDGE_Y - 4); ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(255,244,214,0.35)'; ctx.font = 'bold 10px "PingFang HK",sans-serif';
+  ctx.fillText('▲ 斜坡疊高區 (重咗會推向側坑) ▲', CFG.W/2, CFG.RAMP_Y + 15);
+
+  // LAYER 2: ELEVATED UPPER PUSHER SHELF
+  ctx.fillStyle = 'rgba(0,0,0,0.42)';
+  ctx.fillRect(CFG.WALL_L, state.pusherY, CFG.WALL_R - CFG.WALL_L, 14);
+  const pg = ctx.createLinearGradient(0, CFG.PUSHER_MIN_Y - 12, 0, state.pusherY - 20);
+  pg.addColorStop(0, '#b57b4a'); pg.addColorStop(1, '#8a5a35');
+  ctx.fillStyle = pg;
+  ctx.fillRect(CFG.WALL_L, CFG.PUSHER_MIN_Y - 12, CFG.WALL_R - CFG.WALL_L, state.pusherY - 20 - (CFG.PUSHER_MIN_Y - 12));
+  ctx.fillStyle = '#6e4526';
+  ctx.fillRect(CFG.WALL_L - 6, CFG.PUSHER_MIN_Y - 12, 6, CFG.PUSHER_MAX_Y - CFG.PUSHER_MIN_Y + 12);
+  ctx.fillRect(CFG.WALL_R, CFG.PUSHER_MIN_Y - 12, 6, CFG.PUSHER_MAX_Y - CFG.PUSHER_MIN_Y + 12);
+  ctx.fillStyle = '#c8553d';
+  ctx.fillRect(CFG.WALL_L, state.pusherY - 20, CFG.WALL_R - CFG.WALL_L, 20);
+  ctx.fillStyle = '#fff4d6';
+  for (let x = CFG.WALL_L; x < CFG.WALL_R - 14; x += 28) ctx.fillRect(x, state.pusherY - 20, 14, 20);
+  ctx.fillStyle = '#24160c';
+  ctx.fillRect(CFG.WALL_L, state.pusherY - 3, CFG.WALL_R - CFG.WALL_L, 4);
+
+  // FRONT CLIFF CREST & DROP TRAY
+  ctx.fillStyle = '#1b1009';
+  ctx.fillRect(0, CFG.FRONT_EDGE_Y, CFG.W, CFG.H - CFG.FRONT_EDGE_Y);
+  ctx.fillStyle = '#e9b23f';
+  ctx.fillRect(CFG.WALL_L, CFG.FRONT_EDGE_Y - 3, CFG.WALL_R - CFG.WALL_L, 6);
+  ctx.fillStyle = 'rgba(255,217,119,.78)'; ctx.font = 'bold 11px "PingFang HK",sans-serif';
+  ctx.fillText(state.wallTimer > 0 ? `🧱 防漏側欄保護中 (${Math.ceil(state.wallTimer)}s)！` : '⬇️ 過咗斜坡頂就會跌落托盤！ ⬇️', CFG.W/2 + 12, CFG.FRONT_EDGE_Y + 28);
+
+  const tierRank = (it) => it.tier === 'lower' ? 0 : (it.tier === 'upper' ? 1 : 2);
+  const sorted = [...state.items].sort((a, b) => (tierRank(a) - tierRank(b)) || ((a.layer||0) - (b.layer||0)) || (a.y - b.y));
+  for (const it of sorted) {
+    if (it.type === 'coin') drawSilverCoin(it);
+    else if (it.type === 'ball') drawColorBall(it);
+    else drawCardCapsule(it);
+  }
+
+  for (const p of state.particles) {
+    ctx.globalAlpha = Math.max(0, p.t * 1.8);
+    ctx.fillStyle = p.col;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.sz, 0, Math.PI*2); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  for (const f of state.fx) {
+    ctx.globalAlpha = Math.min(1, f.t * 1.5);
+    ctx.font = '900 13.5px "PingFang HK",sans-serif';
+    ctx.fillStyle = '#140b06'; ctx.fillText(f.txt, f.x + 1.5, f.y + 1.5);
+    ctx.fillStyle = f.col; ctx.fillText(f.txt, f.x, f.y);
+    ctx.globalAlpha = 1;
+  }
+}
+
+function drawSilverCoin(it) {
+  const {x, y, r, z, layer, falling, gutterFall, tier} = it;
+  const stackLift = (layer || 0) * 6.5;
+  const rampLift = (tier === 'lower' && y > CFG.RAMP_Y) ? ((y - CFG.RAMP_Y) / (CFG.FRONT_EDGE_Y - CFG.RAMP_Y)) * 8 : 0;
+  const teeter = (!falling && !gutterFall && tier === 'lower' && y > CFG.FRONT_EDGE_Y - 22) ? Math.sin(state.elapsed * 20 + x) * 1.6 : 0;
+  const drawY = y - (z || 0) - stackLift - rampLift;
+  const scale = 1 + (z || 0) * 0.004;
+
+  ctx.fillStyle = `rgba(0,0,0,${Math.min(0.55, 0.34 + (layer || 0) * 0.1)})`;
+  ctx.beginPath(); ctx.ellipse(x, y - rampLift + 5, r * (1 - (z||0)*0.002), r * 0.72, 0, 0, Math.PI*2); ctx.fill();
+
+  ctx.fillStyle = '#5a6876';
+  ctx.beginPath(); ctx.ellipse(x + teeter, drawY + 5, r * scale, r * 0.78 * scale, 0, 0, Math.PI*2); ctx.fill();
+
+  const g = ctx.createRadialGradient(x - r*0.35, drawY - r*0.35, 3, x, drawY, r * scale);
+  g.addColorStop(0, '#ffffff'); g.addColorStop(0.42, '#e2eaf2'); g.addColorStop(0.82, '#a3b1bf'); g.addColorStop(1, '#5e6b78');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.ellipse(x + teeter, drawY, r * scale, r * 0.78 * scale, 0, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = '#3f4a56'; ctx.lineWidth = 1.8; ctx.stroke();
+
+  ctx.fillStyle = '#687786';
+  ctx.beginPath(); ctx.ellipse(x + teeter, drawY + 3.2, 6.6*scale, 4.6*scale, 0, 0, Math.PI*2); ctx.fill();
+  [-6.8, 0, 6.8].forEach((ox, idx) => {
+    ctx.beginPath(); ctx.arc(x + teeter + ox*scale, drawY - (idx===1?6.6:4.2)*scale, 2.7*scale, 0, Math.PI*2); ctx.fill();
+  });
+}
+
+function drawColorBall(it) {
+  const {x, y, r, z, color} = it;
+  const dy = y - (z || 0);
+  ctx.fillStyle = 'rgba(0,0,0,0.42)';
+  ctx.beginPath(); ctx.ellipse(x, y + 6, r*0.95, r*0.62, 0, 0, Math.PI*2); ctx.fill();
+  const g = ctx.createRadialGradient(x - r*0.35, dy - r*0.35, 2, x, dy, r);
+  g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, color); g.addColorStop(1, '#1e1008');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(x, dy, r, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = '#fff6c4'; ctx.lineWidth = 2.4; ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('★', x, dy + 4.5);
+}
+
+function drawCardCapsule(it) {
+  const {x, y, r, z, treasureId} = it;
+  const dy = y - (z || 0);
+  ctx.fillStyle = 'rgba(0,0,0,0.42)';
+  ctx.beginPath(); ctx.ellipse(x, y + 6, r, r*0.65, 0, 0, Math.PI*2); ctx.fill();
+  ctx.save();
+  ctx.beginPath(); ctx.arc(x, dy, r, 0, Math.PI*2);
+  ctx.fillStyle = '#fff9e6'; ctx.fill();
+  ctx.clip();
+  const im = SPR[treasureId || 'cat_tree'];
+  if (im && im.complete && im.naturalWidth > 0) {
+    ctx.imageSmoothingEnabled = false;
+    const aspect = im.naturalWidth / im.naturalHeight;
+    const h = r * 1.65, w = h * aspect;
+    ctx.drawImage(im, x - w/2, dy - h/2 + 1, w, h);
+  }
+  ctx.restore();
+  ctx.strokeStyle = '#e9b23f'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(x, dy, r, 0, Math.PI*2); ctx.stroke();
+}
+
+// === HUD RENDER ===
+function renderHUD() {
+  document.getElementById('uiBase').textContent = state.base;
+  document.getElementById('uiRes').textContent = state.reserve;
+  document.getElementById('uiTimer').textContent = state.base < CFG.BASE_MAX ? `${Math.ceil(CFG.REFILL_SEC - state.refillAcc)}s` : '滿';
+  document.getElementById('uiBalls').textContent = state.ballProg;
+  document.querySelectorAll('#uiPips .pip').forEach((el, i) => {
+    el.className = 'pip' + (i < state.ballProg ? ' on' : '');
+    el.textContent = i < state.ballProg ? '★' : (i + 1);
+  });
+
+  const bQ = document.getElementById('bQuest');
+  document.getElementById('cntQuest').textContent = state.savedQuests;
+  bQ.className = 'badge' + (state.savedQuests ? ' pulse' : ' empty');
+  const bM = document.getElementById('bMini');
+  document.getElementById('cntMini').textContent = state.savedMinis;
+  bM.className = 'badge' + (state.savedMinis ? ' pulse' : ' empty');
+
+  const slapBtn = document.getElementById('btnSlap');
+  const slapReady = state.slapCharge >= CFG.SLAP_CHARGE_MAX && state.slapCooldown <= 0;
+  const slapPct = Math.round((state.slapCharge / CFG.SLAP_CHARGE_MAX) * 100);
+  document.getElementById('slapFill').style.width = slapPct + '%';
+  slapBtn.className = 'actbtn' + (slapReady ? ' ready' : '');
+  if (state.slapCooldown > 0) {
+    document.getElementById('slapTxt').textContent = `🐾 冷卻中 (${Math.ceil(state.slapCooldown)}s)`;
+  } else if (slapReady) {
+    document.getElementById('slapTxt').textContent = '🐾 細妹拍枱震機！READY';
+  } else {
+    document.getElementById('slapTxt').textContent = `🐾 細妹拍枱 (${state.slapCharge}/${CFG.SLAP_CHARGE_MAX})`;
+  }
+
+  const autoBtn = document.getElementById('btnAuto');
+  autoBtn.className = 'actbtn' + (state.autoPour ? ' auto-on' : '');
+  document.getElementById('autoTxt').textContent = state.autoPour ? '☕ 自動落幣 ON' : '☕ 自動落幣';
+
+  const mins = Math.max(state.elapsed / 60, 0.01);
+  const mm = Math.floor(state.elapsed / 60), ss = String(Math.floor(state.elapsed % 60)).padStart(2, '0');
+  document.getElementById('dTime').textContent = `${mm}:${ss}`;
+  document.getElementById('dPushed').textContent = state.pushedTotal;
+  document.getElementById('dInMin').textContent = (state.coinsIn / mins).toFixed(1);
+  document.getElementById('dOutMin').textContent = (state.coinsOut / mins).toFixed(1);
+  document.getElementById('dRatio').textContent = state.coinsIn ? `${Math.round((state.coinsOut / state.coinsIn) * 100)}%` : '0%';
+  document.getElementById('dGutter').textContent = state.gutterLost;
+  document.getElementById('dRim').textContent = state.rimBounces;
+  document.getElementById('dSlots').textContent = state.slotTriggers;
+}
+
+// === NERFED TABLE SLAP ===
+document.getElementById('btnSlap').onclick = () => {
+  initAudio();
+  if (state.slapCharge < CFG.SLAP_CHARGE_MAX || state.slapCooldown > 0) return;
+  state.slapCharge = 0;
+  state.slapCooldown = CFG.SLAP_COOLDOWN_SEC;
+  state.slapNoChargeTimer = 2.5;
+  playSlap();
+  shakeCabinet();
+  const rEl = document.getElementById('regisSpr');
+  rEl.src = 'sprites/regis_serve.png?v=5';
+  rEl.classList.add('leap');
+  setTimeout(() => { rEl.src = 'sprites/regis_sit.png?v=5'; rEl.classList.remove('leap'); }, 650);
+  for (const it of state.items) {
+    if (!it.falling && !it.gutterFall && !it.dropping && it.tier === 'lower') {
+      it.vy += 35 + Math.random() * 35;
+      it.vx += (Math.random() - 0.5) * 32;
+      it.vz = 28;
+    }
+  }
+  showBanner('🐾 細妹拍枱！', '輕震一下懸崖邊銀仔！');
+  renderHUD();
+};
+document.getElementById('btnAuto').onclick = () => { initAudio(); state.autoPour = !state.autoPour; renderHUD(); };
+
+// === 5-BALL QUEST MODAL (TIGHTER PAYOUTS) ===
+const QUEST_VIEWS = ['questPickView','questRouletteView','questBattleView','questChainView'];
+function showQuestView(id) {
+  QUEST_VIEWS.forEach(v => document.getElementById(v).style.display = (v === id ? 'block' : 'none'));
+}
+function openQuestModal() {
+  if (state.savedQuests <= 0) return;
+  showQuestView('questPickView');
+  document.getElementById('mQuest').classList.add('open');
+}
+document.getElementById('bQuest').onclick = openQuestModal;
+document.getElementById('btnQuestLater').onclick = () => {
+  cancelBattleLoop();
+  document.getElementById('mQuest').classList.remove('open');
+};
+
+// --- MODE 1: 12-POCKET ROULETTE (+5 to +15) ---
+const R1_SLICES = [
+  {lb:'JP +15', val:15, col:'#c8553d', txt:'#fff4d6'},
+  {lb:'+5',     val:5,  col:'#f4e6cc', txt:'#3d2616'},
+  {lb:'+8',     val:8,  col:'#8fb08c', txt:'#1e140d'},
+  {lb:'BIG +12',val:12, col:'#e9b23f', txt:'#3d2616'},
+  {lb:'+5',     val:5,  col:'#f4e6cc', txt:'#3d2616'},
+  {lb:'欄+8',   val:8,  wall:true, col:'#7aa8c7', txt:'#142533'},
+  {lb:'JP +15', val:15, col:'#c8553d', txt:'#fff4d6'},
+  {lb:'+8',     val:8,  col:'#8fb08c', txt:'#1e140d'},
+  {lb:'+5',     val:5,  col:'#f4e6cc', txt:'#3d2616'},
+  {lb:'BIG +12',val:12, col:'#e9b23f', txt:'#3d2616'},
+  {lb:'+8',     val:8,  col:'#8fb08c', txt:'#1e140d'},
+  {lb:'欄+8',   val:8,  wall:true, col:'#7aa8c7', txt:'#142533'}
+];
+let r1Angle = 0, r1Win = null, r1Led = 0, r1Spinning = false;
+function drawWheelCanvas(canvasId, slices, angle, ledPhase) {
+  const c = document.getElementById(canvasId), g = c.getContext('2d');
+  const cx = 127, cy = 127, rad = 110, n = slices.length, step = (Math.PI * 2) / n;
+  g.clearRect(0, 0, 254, 254);
+  g.fillStyle = '#3d2616'; g.beginPath(); g.arc(cx, cy, 124, 0, Math.PI*2); g.fill();
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    g.fillStyle = (i + ledPhase) % 2 === 0 ? '#ffd977' : '#8a5a35';
+    g.beginPath(); g.arc(cx + Math.cos(a)*117, cy + Math.sin(a)*117, 4.2, 0, Math.PI*2); g.fill();
+  }
+  for (let i = 0; i < n; i++) {
+    const a0 = angle + i * step - Math.PI / 2, a1 = a0 + step;
+    g.fillStyle = slices[i].col;
+    g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, rad, a0, a1); g.closePath(); g.fill();
+    g.strokeStyle = '#3d2616'; g.lineWidth = 2; g.stroke();
+    g.save();
+    g.translate(cx, cy); g.rotate(a0 + step / 2);
+    g.fillStyle = slices[i].txt;
+    g.font = '900 11.5px "PingFang HK",sans-serif'; g.textAlign = 'right'; g.textBaseline = 'middle';
+    g.fillText(slices[i].lb, rad - 10, 0);
+    g.restore();
+  }
+}
+function startRouletteMode() {
+  initAudio();
+  state.savedQuests = Math.max(0, state.savedQuests - 1);
+  renderHUD();
+  r1Win = null; r1Spinning = false;
+  document.getElementById('wResText').textContent = '準備好未？撳掣轉轉轉！';
+  document.getElementById('btnSpinRoulette').style.display = 'block';
+  document.getElementById('btnSpinRoulette').disabled = false;
+  document.getElementById('btnRouletteDone').style.display = 'none';
+  drawWheelCanvas('qWheel', R1_SLICES, r1Angle, r1Led);
+  showQuestView('questRouletteView');
+}
+document.getElementById('qOpt1').onclick = startRouletteMode;
+document.getElementById('btnSpinRoulette').onclick = () => {
+  if (r1Spinning) return;
+  initAudio(); r1Spinning = true;
+  document.getElementById('btnSpinRoulette').disabled = true;
+  document.getElementById('wResText').textContent = '轉動中… 心跳加速！';
+  const startA = r1Angle, n = R1_SLICES.length, step = (Math.PI * 2) / n;
+  const targetIdx = Math.floor(Math.random() * n);
+  const targetMod = (Math.PI * 2 - (targetIdx + 0.5) * step + Math.PI * 2) % (Math.PI * 2);
+  const curMod = ((startA % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+  const delta = 6 * Math.PI * 2 + ((targetMod - curMod + Math.PI * 2) % (Math.PI * 2));
+  const t0 = performance.now(), dur = 4200;
+  let lastPeg = Math.floor(startA / step);
+  function anim(now) {
+    const t = Math.min(1, (now - t0) / dur);
+    r1Angle = startA + delta * (1 - Math.pow(1 - t, 4));
+    const peg = Math.floor(r1Angle / step);
+    if (peg !== lastPeg) {
+      lastPeg = peg; r1Led++; playPegTick();
+      const ptr = document.getElementById('wPtr');
+      ptr.style.transform = 'translateX(-50%) rotate(-18deg)';
+      setTimeout(() => { ptr.style.transform = 'translateX(-50%) rotate(0deg)'; }, 55);
+    }
+    drawWheelCanvas('qWheel', R1_SLICES, r1Angle, r1Led);
+    if (t < 1) requestAnimationFrame(anim);
+    else {
+      r1Spinning = false; r1Win = R1_SLICES[targetIdx]; playFanfare();
+      document.getElementById('wResText').textContent = `🎉 停中【${r1Win.lb}】！${r1Win.wall ? '送 10 秒防漏側欄 ＋ ' : ''}爆出 ${r1Win.val} 銀仔！`;
+      document.getElementById('btnSpinRoulette').style.display = 'none';
+      document.getElementById('btnRouletteDone').style.display = 'block';
+    }
+  }
+  requestAnimationFrame(anim);
+};
+document.getElementById('btnRouletteDone').onclick = () => {
+  document.getElementById('mQuest').classList.remove('open');
+  if (r1Win) {
+    if (r1Win.wall) state.wallTimer = Math.max(state.wallTimer, 10);
+    triggerCoinShower(r1Win.val, `輪盤停中 ${r1Win.lb}！`);
+  }
+  saveProgress(); renderHUD();
+};
+
+// --- MODE 2: FIGHTING CONRAD BATTLE (+12 win, +2/+3/+5 per swing) ---
+let bHp = 3, bSwings = 3, bTotalWin = 0, bNeedle = 0.5, bDir = 1, bAnim = null, bActive = false;
+function cancelBattleLoop() { bActive = false; cancelAnimationFrame(bAnim); }
+function startBattleMode() {
+  initAudio();
+  state.savedQuests = Math.max(0, state.savedQuests - 1);
+  renderHUD();
+  bHp = 3; bSwings = 3; bTotalWin = 0; bNeedle = 0.15; bDir = 1; bActive = true;
+  const unlocked = TREASURES.filter(t => state.unlockedCards[t.id]);
+  const bonusPct = unlocked.length * 5;
+  const okW = Math.min(62, 34 + bonusPct), goldW = Math.min(24, 12 + Math.floor(bonusPct / 2));
+  document.getElementById('bZoneOk').style.cssText = `left:${50 - okW/2}%;width:${okW}%`;
+  document.getElementById('bZoneGold').style.cssText = `left:${50 - goldW/2}%;width:${goldW}%`;
+  document.getElementById('bSubTxt').textContent = `寶物加持: ${unlocked.length} 件 (勝利區 +${bonusPct}% 寬度！)`;
+  document.getElementById('bCheers').innerHTML = unlocked.map(t => `<img src="${t.img}" title="${t.name}">`).join('') || '<span style="font-size:10px;color:#d9a45b">儲齊寶物可幫手拉闊勝利區！</span>';
+  document.getElementById('btnPawStrike').style.display = 'block';
+  document.getElementById('btnPawStrike').disabled = false;
+  document.getElementById('btnBattleDone').style.display = 'none';
+  document.getElementById('bResText').textContent = '睇準金區撳「貓爪出擊」！';
+  updateBattleUI();
+  showQuestView('questBattleView');
+  const tick = () => {
+    if (!bActive) return;
+    bNeedle += bDir * 0.022;
+    if (bNeedle >= 0.96) { bNeedle = 0.96; bDir = -1; }
+    if (bNeedle <= 0.04) { bNeedle = 0.04; bDir = 1; }
+    document.getElementById('bNeedle').style.left = `calc(${bNeedle * 100}% - 4px)`;
+    bAnim = requestAnimationFrame(tick);
+  };
+  bAnim = requestAnimationFrame(tick);
+}
+function updateBattleUI() {
+  document.getElementById('bSwingTxt').textContent = `剩餘出爪: ${bSwings} 次`;
+  document.querySelectorAll('#bHpPips .hp-pip').forEach((el, i) => el.className = 'hp-pip' + (i < bHp ? ' on' : ''));
+}
+document.getElementById('qOpt2').onclick = startBattleMode;
+document.getElementById('btnPawStrike').onclick = () => {
+  if (!bActive || bSwings <= 0 || bHp <= 0) return;
+  initAudio(); bSwings--;
+  const unlockedCnt = TREASURES.filter(t => state.unlockedCards[t.id]).length;
+  const okHalf = Math.min(31, 17 + unlockedCnt * 2.5) / 100;
+  const goldHalf = Math.min(12, 6 + unlockedCnt * 1.25) / 100;
+  const dist = Math.abs(bNeedle - 0.5);
+  const cEl = document.getElementById('bConrad'), mEl = document.getElementById('bMouse');
+  cEl.classList.add('lunge'); setTimeout(() => cEl.classList.remove('lunge'), 180);
+
+  if (dist <= goldHalf) {
+    bHp = Math.max(0, bHp - 2); bTotalWin += 5;
+    mEl.classList.add('hit'); setTimeout(() => mEl.classList.remove('hit'), 200);
+    playFanfare(); shakeCabinet();
+    document.getElementById('bResText').textContent = '💥 CRIT 暴擊！-2 HP (+5 銀仔)';
+  } else if (dist <= okHalf) {
+    bHp = Math.max(0, bHp - 1); bTotalWin += 3;
+    mEl.classList.add('hit'); setTimeout(() => mEl.classList.remove('hit'), 180);
+    playSlap();
+    document.getElementById('bResText').textContent = '🐾 HIT 命中！-1 HP (+3 銀仔)';
+  } else {
+    bTotalWin += 2; playCoinDrop();
+    document.getElementById('bResText').textContent = '🐭 老鼠閃開咗，執返 +2 安慰銀仔！';
+  }
+  updateBattleUI();
+  if (bHp <= 0 || bSwings <= 0) {
+    cancelBattleLoop();
+    document.getElementById('btnPawStrike').disabled = true;
+    document.getElementById('btnPawStrike').style.display = 'none';
+    document.getElementById('btnBattleDone').style.display = 'block';
+    if (bHp <= 0) {
+      bTotalWin = Math.max(bTotalWin, 12);
+      state.wallTimer = Math.max(state.wallTimer, 10);
+      playFanfare();
+      document.getElementById('bResText').textContent = `🏆 打贏大金老鼠！+${bTotalWin} 銀仔瀑布 ＋ 10秒防漏側欄！`;
+    } else {
+      document.getElementById('bResText').textContent = `😸 戰鬥結束！總共贏咗 +${bTotalWin} 銀仔雨！`;
+    }
+  }
+};
+document.getElementById('btnBattleDone').onclick = () => {
+  cancelBattleLoop();
+  document.getElementById('mQuest').classList.remove('open');
+  triggerCoinShower(bTotalWin, bHp <= 0 ? 'Conrad 狩猟大勝！' : 'Conrad 出爪支援！');
+  saveProgress(); renderHUD();
+};
+
+// --- MODE 3: 3-STAGE CHAIN WHEEL (+5 -> +10 -> +18 GRAND + 1 Ball) ---
+let cStage = 1, cBank = 0, cAngle = 0, cLed = 0, cSpinning = false, cGrantBall = false;
+function buildChainSlices(stage) {
+  const nextCnt = stage === 1 ? 6 : (stage === 2 ? 5 : 4);
+  const arr = [];
+  for (let i = 0; i < 8; i++) {
+    arr.push(i < nextCnt
+      ? {lb: stage === 3 ? 'TOWER!' : '繼續!', next: true, col: stage === 3 ? '#c8553d' : '#e9b23f', txt: stage === 3 ? '#fff4d6' : '#3d2616'}
+      : {lb: 'FINISH', next: false, col: '#8fb08c', txt: '#1e140d'}
+    );
+  }
+  const mixed = []; let ni = 0, fi = nextCnt;
+  for (let k = 0; k < 8; k++) {
+    if (k % 2 === 0 && ni < nextCnt) mixed.push(arr[ni++]);
+    else if (fi < 8) mixed.push(arr[fi++]);
+    else mixed.push(arr[ni++]);
+  }
+  return mixed;
+}
+function startChainMode() {
+  initAudio();
+  state.savedQuests = Math.max(0, state.savedQuests - 1);
+  renderHUD();
+  cStage = 1; cBank = 0; cSpinning = false; cGrantBall = false;
+  document.getElementById('cStageTxt').textContent = '第 1 / 3 關 (+5)';
+  document.getElementById('cBankTxt').textContent = '累積獎池: 0 銀';
+  document.getElementById('cResText').textContent = '停中「繼續!」即升下一關！';
+  document.getElementById('btnSpinChain').textContent = '🔥 轉第 1 關！';
+  document.getElementById('btnSpinChain').style.display = 'block';
+  document.getElementById('btnSpinChain').disabled = false;
+  document.getElementById('btnChainDone').style.display = 'none';
+  drawWheelCanvas('cWheel', buildChainSlices(1), cAngle, cLed);
+  showQuestView('questChainView');
+}
+document.getElementById('qOpt3').onclick = startChainMode;
+document.getElementById('btnSpinChain').onclick = () => {
+  if (cSpinning) return;
+  initAudio(); cSpinning = true;
+  document.getElementById('btnSpinChain').disabled = true;
+  const slices = buildChainSlices(cStage), n = slices.length, step = (Math.PI * 2) / n;
+  const targetIdx = Math.floor(Math.random() * n), startA = cAngle;
+  const targetMod = (Math.PI * 2 - (targetIdx + 0.5) * step + Math.PI * 2) % (Math.PI * 2);
+  const curMod = ((startA % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+  const delta = 4 * Math.PI * 2 + ((targetMod - curMod + Math.PI * 2) % (Math.PI * 2));
+  const t0 = performance.now(), dur = 2200;
+  let lastPeg = Math.floor(startA / step);
+  function anim(now) {
+    const t = Math.min(1, (now - t0) / dur);
+    cAngle = startA + delta * (1 - Math.pow(1 - t, 3.6));
+    const peg = Math.floor(cAngle / step);
+    if (peg !== lastPeg) {
+      lastPeg = peg; cLed++; playPegTick();
+      const ptr = document.getElementById('cPtr');
+      ptr.style.transform = 'translateX(-50%) rotate(-18deg)';
+      setTimeout(() => { ptr.style.transform = 'translateX(-50%) rotate(0deg)'; }, 55);
+    }
+    drawWheelCanvas('cWheel', slices, cAngle, cLed);
+    if (t < 1) requestAnimationFrame(anim);
+    else {
+      cSpinning = false;
+      const win = slices[targetIdx], stagePayout = cStage === 1 ? 5 : (cStage === 2 ? 10 : 18);
+      if (win.next) {
+        cBank = stagePayout;
+        document.getElementById('cBankTxt').textContent = `累積獎池: ${cBank} 銀`;
+        playFanfare();
+        if (cStage < 3) {
+          cStage++;
+          document.getElementById('cStageTxt').textContent = `第 ${cStage} / 3 關 (${cStage===2?'+10':'+18 GRAND'})`;
+          document.getElementById('cResText').textContent = `✨ 過關！獎池升到 ${cBank} 銀！繼續挑戰第 ${cStage} 關！`;
+          document.getElementById('btnSpinChain').textContent = `🔥 轉第 ${cStage} 關！`;
+          document.getElementById('btnSpinChain').disabled = false;
+          drawWheelCanvas('cWheel', buildChainSlices(cStage), cAngle, cLed);
+        } else {
+          cGrantBall = true;
+          document.getElementById('cResText').textContent = `👑 GRAND TOWER!! 贏盡 18 銀仔 ＋ 送 1 粒新任務球！`;
+          document.getElementById('btnSpinChain').style.display = 'none';
+          document.getElementById('btnChainDone').style.display = 'block';
+        }
+      } else {
+        cBank = Math.max(cBank, 5);
+        document.getElementById('cBankTxt').textContent = `累積獎池: ${cBank} 銀`;
+        document.getElementById('cResText').textContent = `🔔 停中 FINISH！安全袋走 ${cBank} 銀仔瀑布！`;
+        document.getElementById('btnSpinChain').style.display = 'none';
+        document.getElementById('btnChainDone').style.display = 'block';
+      }
+    }
+  }
+  requestAnimationFrame(anim);
+};
+document.getElementById('btnChainDone').onclick = () => {
+  document.getElementById('mQuest').classList.remove('open');
+  triggerCoinShower(cBank, '大連續轉轉轉派彩！');
+  if (cGrantBall) spawnBallOnTable();
+  saveProgress(); renderHUD();
+};
+
+// === MINI-GAME a (15s, 6 RANDOM PAIRS FROM 22 HK CAFE DISHES, +5/PAIR) ===
+let mCards = [], mOpen = [], mPairs = 0, mSec = CFG.MINI_SEC, mInterval = null, mLock = false;
+function openMiniModal() {
+  if (state.savedMinis <= 0) return;
+  initAudio();
+  state.savedMinis--;
+  mPairs = 0; mSec = CFG.MINI_SEC; mOpen = []; mLock = false;
+  const picked6 = [...FOOD_PAIRS].sort(() => Math.random() - 0.5).slice(0, 6);
+  mCards = [...picked6, ...picked6].map((x, idx) => ({...x, uid: idx, matched: false, flipped: false})).sort(() => Math.random() - 0.5);
+  document.getElementById('btnMiniDone').style.display = 'none';
+  renderMiniGrid(); updateMiniHeader();
+  document.getElementById('mMini').classList.add('open');
+  clearInterval(mInterval);
+  mInterval = setInterval(() => { mSec--; updateMiniHeader(); if (mSec <= 0) finishMini(); }, 1000);
+  renderHUD();
+}
+function updateMiniHeader() {
+  document.getElementById('mTimer').textContent = mSec;
+  document.getElementById('mPairs').textContent = mPairs;
+  document.getElementById('mReward').textContent = mPairs > 0 ? mPairs * 5 : 2;
+}
+function renderMiniGrid() {
+  const g = document.getElementById('mGrid'); g.innerHTML = '';
+  mCards.forEach((c, i) => {
+    const el = document.createElement('div');
+    el.className = 'card' + (c.matched ? ' matched' : (c.flipped ? ' flip' : ''));
+    el.innerHTML = (c.flipped || c.matched) ? `<img src="${c.img}"><div class="lb">${c.lb}</div>` : '<div style="font-size:20px">🐾</div>';
+    el.onclick = () => {
+      if (mLock || mSec <= 0 || c.flipped || c.matched) return;
+      c.flipped = true; mOpen.push(i); renderMiniGrid();
+      if (mOpen.length === 2) {
+        mLock = true; const [a, b] = mOpen;
+        if (mCards[a].id === mCards[b].id) {
+          mCards[a].matched = mCards[b].matched = true; mPairs++; mOpen = []; mLock = false;
+          playCoinWin(mPairs); updateMiniHeader(); renderMiniGrid();
+          if (mPairs === 6) finishMini();
+        } else {
+          setTimeout(() => { mCards[a].flipped = mCards[b].flipped = false; mOpen = []; mLock = false; renderMiniGrid(); }, 400);
+        }
+      }
+    };
+    g.appendChild(el);
+  });
+}
+function finishMini() {
+  clearInterval(mInterval); mLock = true;
+  const win = mPairs > 0 ? mPairs * 5 : 2;
+  const btn = document.getElementById('btnMiniDone');
+  btn.textContent = `領取 +${win} 銀仔（入儲備）`; btn.style.display = 'block';
+}
+document.getElementById('btnMiniDone').onclick = () => {
+  state.reserve += (mPairs > 0 ? mPairs * 5 : 2);
+  document.getElementById('mMini').classList.remove('open');
+  playFanfare(); saveProgress(); renderHUD();
+};
+document.getElementById('bMini').onclick = openMiniModal;
+
+// === TREASURE COLLECTION BOOK ===
+function renderBook() {
+  const gotCnt = TREASURES.filter(t => state.unlockedCards[t.id]).length;
+  document.getElementById('bookCnt').textContent = `${gotCnt}/${TREASURES.length}`;
+  document.getElementById('cGrid').innerHTML = TREASURES.map(t => {
+    const n = state.unlockedCards[t.id] || 0;
+    return `<div class="cslot ${n ? 'got' : 'lock'}"><div class="av"><img src="${t.img}"></div><b>${n ? t.name : '未解鎖'}</b><small>${n ? `${t.tag} ×${n}` : '推落寶物膠囊'}</small></div>`;
+  }).join('');
+}
+
+// === INPUT ===
+function getCanvasX(e) {
+  const rect = cv.getBoundingClientRect();
+  return ((e.clientX - rect.left) / rect.width) * CFG.W;
+}
+cv.addEventListener('pointerdown', (e) => {
+  initAudio();
+  holdActive = true; holdAcc = 0; holdX = getCanvasX(e);
+  dropCoinAt(holdX);
+});
+cv.addEventListener('pointermove', (e) => { if (holdActive) holdX = getCanvasX(e); });
+window.addEventListener('pointerup', () => { holdActive = false; });
+window.addEventListener('pointercancel', () => { holdActive = false; });
+
+document.getElementById('btnSound').onclick = (e) => {
+  soundOn = !soundOn;
+  e.target.textContent = soundOn ? '🔊' : '🔇';
+  e.target.classList.toggle('on', soundOn);
+  if (soundOn) initAudio();
+};
+document.getElementById('btnBook').onclick = () => { renderBook(); document.getElementById('mBook').classList.add('open'); };
+document.getElementById('btnBookClose').onclick = () => document.getElementById('mBook').classList.remove('open');
+document.getElementById('btnDebug').onclick = (e) => {
+  document.getElementById('debugPanel').classList.toggle('open');
+  e.target.classList.toggle('on');
+};
+document.getElementById('btnTestAdd20').onclick = () => {
+  state.reserve += 20;
+  saveProgress();
+  renderHUD();
+};
+document.getElementById('btnReset').onclick = () => {
+  if (!confirm('確定要重設所有銀仔同寶物收藏？')) return;
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  resetState(false);
+};
+document.getElementById('togSpend').onclick = (e) => {
+  state.spendReserveFirst = !state.spendReserveFirst;
+  e.target.textContent = state.spendReserveFirst ? '扣幣: 先扣儲備(Choco)' : '扣幣: 先扣基本20';
+};
+document.getElementById('btnShower').onclick = () => { initAudio(); triggerCoinShower(8, '測試銀仔瀑布！'); };
+document.getElementById('btnQuestNow').onclick = () => { state.savedQuests++; openQuestModal(); renderHUD(); };
+
+// === MAIN LOOP ===
+let lastTs = performance.now();
+function loop(ts) {
+  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+  stepPhysics(dt);
+  draw();
+  renderHUD();
+  requestAnimationFrame(loop);
+}
+
+window.addEventListener('resize', resizeCanvas);
+resetState();
+resizeCanvas();
+
+const qs = new URLSearchParams(location.search);
+if (qs.get('sim') === 'v5check') {
+  window.addEventListener('load', () => {
+    resetState(false);
+    const dt = 1 / 30;
+    let cd = 0;
+    for (let s = 0; s < 180 * 30; s++) {
+      cd -= dt;
+      if (cd <= 0) {
+        if (dropCoinAt(CFG.WALL_L + 35 + ((s * 37) % (CFG.WALL_R - CFG.WALL_L - 70)))) cd = 1.1;
+        else cd = 0.5;
+      }
+      stepPhysics(dt);
+      if (state.reserve < 5) state.reserve += 20;
+    }
+    const domBroken = [...document.querySelectorAll('img')].filter(im => !im.complete || im.naturalWidth === 0).map(im => im.src);
+    const sprBroken = Object.entries(SPR).filter(([,im]) => !im.complete || im.naturalWidth === 0).map(([k]) => k);
+    const res = {
+      elapsedSec: Math.round(state.elapsed),
+      coinsIn: state.coinsIn,
+      coinsOut: state.coinsOut,
+      gutterLost: state.gutterLost,
+      returnPct: Math.round((state.coinsOut / Math.max(1, state.coinsIn)) * 100),
+      rimBounces: state.rimBounces,
+      slotTriggers: state.slotTriggers,
+      maxLayerSeen: state.maxLayerSeen,
+      brokenImgs: domBroken.length + sprBroken.length
+    };
+    const pre = document.createElement('pre');
+    pre.id = 'simOut';
+    pre.textContent = JSON.stringify(res, null, 2);
+    document.body.appendChild(pre);
+  });
+} else if (qs.get('shot') === 'v5main' || qs.get('shot') === 'v5mini') {
+  state.unlockedCards = {cat_tree: 1, tart: 1};
+  renderBook();
+  for (let i = 0; i < 36 * 30; i++) {
+    if (i % 34 === 0) dropCoinAt(80 + ((i * 29) % 260), true);
+    stepPhysics(1 / 30);
+  }
+  state.savedQuests = 1;
+  state.savedMinis = 1;
+  draw(); renderHUD();
+  if (qs.get('shot') === 'v5mini') {
+    openMiniModal();
+    clearInterval(mInterval);
+    mCards[0].flipped = true; mCards[1].flipped = true;
+    renderMiniGrid();
+  }
+} else {
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "貓爪推銀機",
+  "short_name": "貓爪推銀機",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#2e1d12",
+  "theme_color": "#3d2616",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
