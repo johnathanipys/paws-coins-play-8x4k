@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=5.2">
 <link rel="icon" type="image/png" href="apple-touch-icon.png?v=5.2">
 <link rel="manifest" href="manifest.json?v=5.2">
-<title>貓爪推銀機 v5.8 終極全套美術版</title>
+<title>貓爪推銀機 v6 四色3關任務版</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
 html,body{width:100%;height:100%;height:100dvh;background:#180f09;font-family:"PingFang HK","Hiragino Sans","Helvetica Neue",sans-serif;color:#3d2616;display:flex;justify-content:center;align-items:center;overflow:hidden}
@@ -43,7 +43,12 @@ img{image-rendering:pixelated}
 .qmeter small{font-size:10px;font-weight:900;color:#ffd977;letter-spacing:.3px}
 .pips{display:flex;gap:4px}
 .pip{width:21px;height:21px;border-radius:50%;border:2px solid #8a5a35;background:#3d2616;color:#8a5a35;font-size:10.5px;font-weight:900;display:flex;align-items:center;justify-content:center}
-.pip.on{background:radial-gradient(circle at 35% 30%,#fff6c4,#e9b23f 55%,#c8553d);border-color:#fff;color:#3d2616;box-shadow:0 0 8px #ffd977}
+.pip.on{border-color:#fff;color:#fff;box-shadow:0 0 8px #ffd977}
+.pip.on.red{background:radial-gradient(circle at 35% 30%,#ff9a8b,#e74c3c 60%,#922b21)}
+.pip.on.blue{background:radial-gradient(circle at 35% 30%,#9fd8ff,#3498db 60%,#1b4f72)}
+.pip.on.green{background:radial-gradient(circle at 35% 30%,#a9f5c4,#2ecc71 60%,#196f3d)}
+.pip.on.gold{background:radial-gradient(circle at 35% 30%,#fff6c4,#e9b23f 60%,#9a6b13);color:#3d2616}
+.qlegend{font-size:8.5px;color:#d9a45b;font-weight:800;letter-spacing:.1px}
 
 .reels-box{display:flex;flex-direction:column;align-items:center;gap:2px}
 .reels{display:flex;gap:4px;background:#3d2616;padding:3px 5px;border-radius:9px;border:2px solid #e9b23f;transition:box-shadow .15s}
@@ -149,8 +154,8 @@ canvas#qWheel,canvas#cWheel{display:block;width:254px;height:254px}
 .q-res{font-size:13.5px;font-weight:900;color:#c8553d;min-height:22px;margin:6px 0 2px}
 .chain-hdr{display:flex;justify-content:space-between;background:#3d2616;color:#ffd977;padding:5px 10px;border-radius:10px;font-size:12px;font-weight:900;margin-bottom:6px}
 
-/* Mini-game a */
-.mtop{display:flex;justify-content:space-between;background:#3d2616;color:#ffd977;padding:6px 10px;border-radius:10px;font-size:13px;font-weight:900;margin-bottom:10px}
+/* Mini-game a + 28-card Cat-Head Bonus */
+.mtop{display:flex;justify-content:space-between;background:#3d2616;color:#ffd977;padding:6px 10px;border-radius:10px;font-size:13px;font-weight:900;margin-bottom:8px}
 .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
 .card{height:68px;background:#8a5a35;border:3px solid #3d2616;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-weight:900;color:#fff4d6;box-shadow:0 3px 0 #3d2616}
 .card .cback{font-size:20px}
@@ -161,6 +166,16 @@ canvas#qWheel,canvas#cWheel{display:block;width:254px;height:254px}
 .card.flip .cfront,.card.matched .cfront{display:flex}
 .card img{width:36px;height:36px;object-fit:contain}
 .card .lb{font-size:10px;margin-top:2px}
+.mgrid.bonus{grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:6px}
+.mgrid.bonus .card{height:44px;border-width:2px;border-radius:7px;box-shadow:0 2px 0 #3d2616}
+.mgrid.bonus .card .cback{font-size:14px}
+.mgrid.bonus .card img{width:32px;height:32px}
+.mgrid.bonus .card .lb{display:none}
+.dig-canvas{width:100%;max-width:296px;border:3px solid #3d2616;border-radius:14px;background:#203528;display:block;margin:6px auto}
+.qintro-card{background:#fff4d6;border:3px solid #3d2616;border-radius:14px;padding:12px;margin:8px 0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.qintro-card img{width:54px;height:54px;object-fit:contain}
+.qintro-card b{font-size:16px;color:#c8553d}
+.qintro-card small{font-size:11.5px;color:#5b3a24;line-height:1.4}
 
 /* Treasure Book */
 .cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
@@ -178,7 +193,7 @@ canvas#qWheel,canvas#cWheel{display:block;width:254px;height:254px}
 <div class="phone" id="phone">
   <div class="hud">
     <div class="hud-row">
-      <div class="title">🐾 貓爪推銀機 <small>v5.8 全套美術</small></div>
+      <div class="title">🐾 貓爪推銀機 <small>v6 四色3關</small></div>
       <div style="display:flex;gap:4px">
         <button class="hbtn on" id="btnSound">🔊</button>
         <button class="hbtn" id="btnBook">📖 寶物 <span id="bookCnt">0/6</span></button>
@@ -200,6 +215,7 @@ canvas#qWheel,canvas#cWheel{display:block;width:254px;height:254px}
       <div class="pips" id="uiPips">
         <div class="pip">1</div><div class="pip">2</div><div class="pip">3</div><div class="pip">4</div><div class="pip">5</div>
       </div>
+      <div class="qlegend">🔴打鼠 🔵輪盤 🟢大連續 🟡挖波</div>
     </div>
     <div class="reels-box">
       <div class="reels" id="reelsWrap">
@@ -222,8 +238,12 @@ canvas#qWheel,canvas#cWheel{display:block;width:254px;height:254px}
     </div>
     <div class="dctrls">
       <button class="dbtn active" id="togSpend">扣幣: 先扣基本20</button>
-      <button class="dbtn" id="btnShower">🌧 測試銀仔瀑布</button>
-      <button class="dbtn" id="btnQuestNow">🔮 試玩5球任務</button>
+      <button class="dbtn" id="btnShower">🌧 瀑布</button>
+      <button class="dbtn" id="btnTestRed">🔴打鼠</button>
+      <button class="dbtn" id="btnTestBlue">🔵輪盤</button>
+      <button class="dbtn" id="btnTestGreen">🟢大連續</button>
+      <button class="dbtn" id="btnTestGold">🟡挖波</button>
+      <button class="dbtn" id="btnTestMini">🃏配對</button>
     </div>
   </div>
 
@@ -258,51 +278,50 @@ canvas#qWheel,canvas#cWheel{display:block;width:254px;height:254px}
     </button>
   </div>
 
-  <!-- Modal 1: 5-Ball 3-Quest Choice + Interactive 轉轉轉 Stage -->
+  <!-- Modal 1: Colour-Routed 5-Ball 3-Stage Quest -->
   <div class="modal" id="mQuest">
     <div class="mcard">
-      <div id="questPickView">
-        <h3>👑 儲齊 5 粒任務球！揀你嘅大演出</h3>
-        <div class="msub">每款都有「轉轉轉／出爪」現場緊張演出，全部零懲罰！</div>
-        <div class="qchoices">
-          <div class="qopt hot" id="qOpt1">
-            <div class="qic"><img src="sprites/lucky_cat.png?v=5.2"></div>
-            <div><b>一撃招財大輪盤 (12格轉轉轉)</b><small>睇住指針「嗒…嗒…嗒」停喺大獎 → 最高爆 <b>+15 銀仔瀑布</b>！</small></div>
-          </div>
-          <div class="qopt" id="qOpt2">
-            <div class="qic"><img src="sprites/conrad_pour.png?v=5.2"></div>
-            <div><b>格鬥 Conrad 狩猟大作戰</b><small>Conrad 單手抓時機出爪打金老鼠！贏 <b>+12 瀑布 ＋ 10秒防漏側欄</b></small></div>
-          </div>
-          <div class="qopt" id="qOpt3">
-            <div class="qic"><img src="sprites/milk_tea.png?v=5.2"></div>
-            <div><b>大連續 3 關轉轉轉 (Grand Rush)</b><small>連過 3 關輪盤倍數升級 → 最高 <b>+18 瀑布 ＋ 1 粒新任務球</b>！</small></div>
-          </div>
+      <div id="questIntroView">
+        <h3>🔮 5 球任務觸發！</h3>
+        <div class="msub">儲齊 5 粒任務球，以最多顏色決定今日大挑戰（平手睇第 5 粒）！</div>
+        <div class="qintro-card">
+          <img id="qIntroImg" src="sprites/ball_gold.png?v=5.5">
+          <b id="qIntroTitle">🟡 細妹挖波波（3 關制）</b>
+          <small id="qIntroDesc">第1關爪鏟挖波 → 第2關倍率輪盤 → 第3關 JP 掉球！</small>
         </div>
+        <button class="pbtn red" id="btnStartQuest">🔥 開始挑戰！</button>
         <button class="pbtn sec" id="btnQuestLater">儲起先，收工先開</button>
       </div>
 
-      <!-- Mode 1: 12-Pocket Roulette -->
+      <!-- Mode 1 (Blue): 3-Stage Roulette -->
       <div id="questRouletteView" style="display:none">
-        <h3>🎡 一撃招財大輪盤</h3>
-        <div class="msub">撳掣轉動，睇住指針減速停邊格！</div>
+        <h3>🔵 招財幸運輪盤</h3>
+        <div class="chain-hdr">
+          <span id="rStageTxt">第 1 / 3 關 (入門輪)</span>
+          <span id="rBankTxt">已袋獎金: 0 銀</span>
+        </div>
         <div class="wheel-stage">
           <div class="w-ptr" id="wPtr"></div>
           <canvas id="qWheel" width="254" height="254"></canvas>
           <div class="w-center"><img src="sprites/lucky_cat.png?v=5.2"></div>
         </div>
-        <div class="q-res" id="wResText">準備好未？</div>
-        <button class="pbtn red" id="btnSpinRoulette">🔥 開始轉動！</button>
+        <div class="q-res" id="wResText">停中「UP!」即升下一關，獎池越疊越大！</div>
+        <button class="pbtn red" id="btnSpinRoulette">🔥 轉第 1 關！</button>
         <button class="pbtn" id="btnRouletteDone" style="display:none">領取銀仔瀑布！</button>
       </div>
 
-      <!-- Mode 2: Fighting Conrad Battle -->
+      <!-- Mode 2 (Red): Fighting Conrad 3-Stage Battle -->
       <div id="questBattleView" style="display:none">
-        <h3>🥊 格鬥 Conrad 狩猟大作戰</h3>
+        <h3>🔴 格鬥 Conrad 狩猟 3 關</h3>
+        <div class="chain-hdr">
+          <span id="bStageTxt">第 1 / 3 關：小玩具鼠</span>
+          <span id="bBankTxt">已袋獎金: 0 銀</span>
+        </div>
         <div class="msub" id="bSubTxt">抓準時機出爪！寶物櫃幫你拉闊勝利區</div>
         <div class="arena">
           <div class="hp-row">
             <span id="bSwingTxt">剩餘出爪: 3 次</span>
-            <div class="hp-pips" id="bHpPips"><div class="hp-pip on"></div><div class="hp-pip on"></div><div class="hp-pip on"></div></div>
+            <div class="hp-pips" id="bHpPips"><div class="hp-pip on"></div><div class="hp-pip on"></div></div>
           </div>
           <div class="fighters">
             <img class="f-conrad" id="bConrad" src="sprites/conrad_pour.png?v=5.2">
@@ -322,14 +341,15 @@ canvas#qWheel,canvas#cWheel{display:block;width:254px;height:254px}
           <button class="pbtn red" id="btnPawStrike">🐾 貓爪出擊！</button>
         </div>
         <div class="q-res" id="bResText"></div>
+        <button class="pbtn red" id="btnBattleNext" style="display:none">🔥 挑戰下一關！</button>
         <button class="pbtn" id="btnBattleDone" style="display:none">返推銀機爆銀仔瀑布！</button>
       </div>
 
-      <!-- Mode 3: 3-Stage Chain Wheel -->
+      <!-- Mode 3 (Green): 3-Stage Chain Wheel -->
       <div id="questChainView" style="display:none">
-        <h3>🔥 大連續 3 關轉轉轉</h3>
+        <h3>🟢 大連續 3 關轉轉轉</h3>
         <div class="chain-hdr">
-          <span id="cStageTxt">第 1 / 3 關</span>
+          <span id="cStageTxt">第 1 / 3 關 (+5)</span>
           <span id="cBankTxt">累積獎池: 0 銀</span>
         </div>
         <div class="wheel-stage">
@@ -341,20 +361,52 @@ canvas#qWheel,canvas#cWheel{display:block;width:254px;height:254px}
         <button class="pbtn red" id="btnSpinChain">🔥 轉第 1 關！</button>
         <button class="pbtn" id="btnChainDone" style="display:none">領取累積銀仔瀑布！</button>
       </div>
+
+      <!-- Mode 4 (Gold): Regis Dig-Ball 3-Stage Game -->
+      <div id="questDigView" style="display:none">
+        <h3>🟡 細妹挖波波大冒險</h3>
+        <div class="chain-hdr">
+          <span id="dStageTxt">第 1 / 3 關：爪鏟挖波</span>
+          <span id="dBankTxt">已挖: 0 波</span>
+        </div>
+        <div id="dStage1Box">
+          <div class="msub">瞄準最多波波堆！細妹落鏟一次最多挖 5 粒</div>
+          <canvas id="dScoop" class="dig-canvas" width="296" height="176"></canvas>
+          <button class="pbtn red" id="btnDigDrop">🐾 落鏟挖波！</button>
+        </div>
+        <div id="dStage2Box" style="display:none">
+          <div class="msub">轉動倍率輪盤！中 ×2 或 ×3 即進第 3 關 JP 掉球！</div>
+          <div class="wheel-stage">
+            <div class="w-ptr" id="dPtr"></div>
+            <canvas id="dWheel" width="254" height="254"></canvas>
+            <div class="w-center"><img src="sprites/regis_serve.png?v=5.2"></div>
+          </div>
+          <button class="pbtn red" id="btnDigSpin">🔥 轉動倍率輪盤！</button>
+        </div>
+        <div id="dStage3Box" style="display:none">
+          <div class="msub">睇準中間 👑 JP 洞放下金球！</div>
+          <canvas id="dPeg" class="dig-canvas" width="296" height="168"></canvas>
+          <button class="pbtn red" id="btnDigPegDrop">🔮 放下 JP 球！</button>
+        </div>
+        <div class="q-res" id="dResText"></div>
+        <button class="pbtn red" id="btnDigNext" style="display:none">🔥 進入下一關！</button>
+        <button class="pbtn" id="btnDigDone" style="display:none">領取彩球同銀仔瀑布！</button>
+      </div>
     </div>
   </div>
 
-  <!-- Modal 2: Mini-game a (15s, 6 random pairs from 22 HK Cafe Dishes) -->
+  <!-- Modal 2: Mini-game a (12s, 6 pairs) -> 28-Card Cat-Head Bonus (30s) -->
   <div class="modal" id="mMini">
     <div class="mcard">
-      <h3>🃏 港式茶點配對 (22 款隨機抽 6 對)</h3>
-      <div class="msub">15 秒內配中一對 +5 銀仔（配唔中都有 +2 安慰獎）</div>
+      <h3 id="mTitle">🃏 港式茶點配對 (12秒極速挑戰)</h3>
+      <div class="msub" id="mSub">12 秒內配晒 6 對，即解鎖 28 張朋友貓頭獎勵關！</div>
       <div class="mtop">
-        <span>⏱ <b id="mTimer">15</b>s</span>
-        <span>配中: <b id="mPairs">0</b>/6</span>
+        <span>⏱ <b id="mTimer">12</b>s</span>
+        <span>配中: <b id="mPairs">0</b>/<b id="mTotalPairs">6</b></span>
         <span>獎金: +<b id="mReward">2</b> 銀</span>
       </div>
       <div class="mgrid" id="mGrid"></div>
+      <button class="pbtn red" id="btnMiniBonus" style="display:none">🐱 12秒過關！挑戰 28張貓頭獎勵關 (30秒)</button>
       <button class="pbtn" id="btnMiniDone" style="display:none">領取銀仔！</button>
     </div>
   </div>
@@ -363,7 +415,7 @@ canvas#qWheel,canvas#cWheel{display:block;width:254px;height:254px}
   <div class="modal" id="mBook">
     <div class="mcard">
       <h3>📖 貓咪寶物櫃 (每件加 5% 狩猟勝率！)</h3>
-      <div class="msub">推落閃亮膠囊收集貓棚架、貓窩同港式點心（呢個世界只有 Conrad 同 Regis 兩隻貓！）</div>
+      <div class="msub">推落閃亮膠囊收集貓棚架、貓窩同港式點心（主角係 Conrad 同 Regis，其他朋友貓只喺配對卡牌登場！）</div>
       <div class="cgrid" id="cGrid"></div>
       <button class="pbtn sec" id="btnBookClose">返回推銀機</button>
     </div>
@@ -502,7 +554,7 @@ const CFG = {
   REFILL_SEC: 30,
   SLAP_CHARGE_MAX: 30,
   SLAP_COOLDOWN_SEC: 45,
-  MINI_SEC: 15
+  MINI_SEC: 12
 };
 
 const TREASURES = [
@@ -571,6 +623,41 @@ preloadImg('pusher_shelf', 'sprites/pusher_shelf.png?v=5.7');
 preloadImg('treasure_capsule', 'sprites/treasure_capsule.png?v=5.8');
 preloadImg('table_deck', 'sprites/table_deck.png?v=5.8');
 
+const FRIEND_CATS = [
+  {id:'au', img:'sprites/friends/au.png?v=6', lb:'澳澳'},
+  {id:'ca', img:'sprites/friends/ca.png?v=6', lb:'楓楓'},
+  {id:'eg', img:'sprites/friends/eg.png?v=6', lb:'埃埃'},
+  {id:'fr', img:'sprites/friends/fr.png?v=6', lb:'法法'},
+  {id:'hk', img:'sprites/friends/hk.png?v=6', lb:'港港'},
+  {id:'it', img:'sprites/friends/it.png?v=6', lb:'意意'},
+  {id:'jp', img:'sprites/friends/jp.png?v=6', lb:'招財'},
+  {id:'kr', img:'sprites/friends/kr.png?v=6', lb:'韓韓'},
+  {id:'mo', img:'sprites/friends/mo.png?v=6', lb:'馬騮'},
+  {id:'no', img:'sprites/friends/no.png?v=6', lb:'挪挪'},
+  {id:'sg', img:'sprites/friends/sg.png?v=6', lb:'獅獅'},
+  {id:'th', img:'sprites/friends/th.png?v=6', lb:'暹羅'},
+  {id:'uk', img:'sprites/friends/uk.png?v=6', lb:'英英'},
+  {id:'us', img:'sprites/friends/us.png?v=6', lb:'美短'}
+];
+FRIEND_CATS.forEach(c => preloadImg('friend_' + c.id, c.img));
+
+const QUEST_META = {
+  red:   {col:'red',   emoji:'🔴', short:'打鼠',   title:'🔴 格鬥 Conrad 狩猟 (3 關)',   desc:'第1關小玩具鼠 → 第2關發條肥鼠 → 第3關黃金鼠王 BOSS！', img:'sprites/ball_red.png?v=5.5'},
+  blue:  {col:'blue',  emoji:'🔵', short:'輪盤',   title:'🔵 招財幸運輪盤 (3 關)',       desc:'12格入門輪 → 8格進階輪 → 6格貓爪 JP 輪！',               img:'sprites/ball_blue.png?v=5.5'},
+  green: {col:'green', emoji:'🟢', short:'大連續', title:'🟢 大連續高塔轉轉轉 (3 關)',   desc:'連過 3 關獎池倍增 → GRAND +20 銀 ＋ 彩球 ＋ 寶物！',     img:'sprites/ball_green.png?v=5.5'},
+  gold:  {col:'gold',  emoji:'🟡', short:'挖波',   title:'🟡 細妹挖波波大冒險 (3 關)',   desc:'第1關爪鏟挖波 → 第2關 ×0~×3 倍數輪 → 第3關 JP 掉球！',   img:'sprites/ball_gold.png?v=5.5'}
+};
+function pickQuestColor(five) {
+  const cnt = {};
+  for (const c of five) cnt[c] = (cnt[c] || 0) + 1;
+  let best = five[4] || 'gold', bestN = 0;
+  for (const c of five) {
+    if (cnt[c] > bestN) { bestN = cnt[c]; best = c; }
+  }
+  if (five.filter(c => cnt[c] === bestN).some(c => c === five[4])) best = five[4];
+  return best;
+}
+
 const SAVE_KEY = 'paws_coins_proto_save_v5';
 let state, banTimer = null, conradTimer = null, holdActive = false, holdX = 211, holdAcc = 0, saveAcc = 0;
 
@@ -581,8 +668,8 @@ function saveProgress() {
       v: 5,
       base: state.base,
       reserve: state.reserve,
-      ballProg: state.ballProg,
-      savedQuests: state.savedQuests,
+      ballQueue: state.ballQueue,
+      questQueue: state.questQueue,
       savedMinis: state.savedMinis,
       pushedTotal: state.pushedTotal,
       gutterLost: state.gutterLost,
@@ -600,8 +687,11 @@ function loadProgress() {
     if (!d || d.v !== 5) return;
     if (typeof d.base === 'number') state.base = Math.max(0, Math.min(CFG.BASE_MAX, d.base));
     if (typeof d.reserve === 'number') state.reserve = Math.max(0, d.reserve);
-    if (typeof d.ballProg === 'number') state.ballProg = Math.max(0, Math.min(4, d.ballProg));
-    if (typeof d.savedQuests === 'number') state.savedQuests = Math.max(0, d.savedQuests);
+    if (Array.isArray(d.ballQueue)) state.ballQueue = d.ballQueue.filter(c => QUEST_META[c]).slice(0, 4);
+    if (Array.isArray(d.questQueue)) state.questQueue = d.questQueue.filter(c => QUEST_META[c]);
+    else if (typeof d.savedQuests === 'number' && d.savedQuests > 0) {
+      for (let i = 0; i < d.savedQuests; i++) state.questQueue.push(BALL_KEYS[i % BALL_KEYS.length]);
+    }
     if (typeof d.savedMinis === 'number') state.savedMinis = Math.max(0, d.savedMinis);
     if (typeof d.pushedTotal === 'number') state.pushedTotal = Math.max(0, d.pushedTotal);
     if (typeof d.gutterLost === 'number') state.gutterLost = Math.max(0, d.gutterLost);
@@ -617,12 +707,13 @@ function resetState(useSave = true) {
     autoPour: false, autoAcc: 0,
     wallTimer: 0,
     slapCharge: 0, slapCooldown: 0, slapNoChargeTimer: 0,
-    ballProg: 0,
-    savedQuests: 0, savedMinis: 0, cardProg: 0,
+    ballQueue: [],
+    questQueue: [], savedMinis: 0, cardProg: 0,
     unlockedCards: {},
     pusherPhase: 0, pusherY: CFG.PUSHER_MIN_Y, prevPusherY: CFG.PUSHER_MIN_Y,
     checkerX: 211, checkerDir: 1, slotSpinning: false, slotCooldown: 0,
     showerQueue: 0, showerAcc: 0,
+    ballShowerQueue: 0, ballShowerAcc: 0,
     combo: 0, comboTimer: 0, bestCombo: 0,
     items: [], particles: [], fx: [],
     elapsed: 0, coinsIn: 0, coinsOut: 0, pushedTotal: 0, gutterLost: 0,
@@ -893,6 +984,15 @@ function stepPhysics(dt) {
       dropCoinAt(CFG.WALL_L + 40 + Math.random()*(CFG.WALL_R - CFG.WALL_L - 80), true);
     }
   }
+  if (state.ballShowerQueue > 0) {
+    state.ballShowerAcc += dt;
+    while (state.ballShowerAcc >= 0.28 && state.ballShowerQueue > 0) {
+      state.ballShowerAcc -= 0.28;
+      state.ballShowerQueue--;
+      spawnBallOnTable();
+      playCoinDrop();
+    }
+  }
 
   state.prevPusherY = state.pusherY;
   state.pusherPhase += dt * CFG.PUSHER_SPEED;
@@ -1148,17 +1248,20 @@ function onItemCollected(it) {
     if (state.cardProg >= 16) { state.cardProg = 0; spawnCardOnTable(); }
     saveProgress();
   } else if (it.type === 'ball') {
-    state.ballProg++;
+    const bCol = QUEST_META[it.ballKey] ? it.ballKey : 'red';
+    state.ballQueue.push(bCol);
     state.savedMinis++;
     playFanfare();
     spawnSparks(it.x, CFG.FRONT_EDGE_Y, '#ffd977', 14);
-    if (state.ballProg >= 5) {
-      state.ballProg = 0;
-      state.savedQuests++;
+    if (state.ballQueue.length >= 5) {
+      const qCol = pickQuestColor(state.ballQueue);
+      state.ballQueue = [];
+      state.questQueue.push(qCol);
+      const m = QUEST_META[qCol];
       shakeCabinet();
-      showBanner('👑 5 球任務解鎖!', '撳右邊「5球任務」轉轉轉！');
+      showBanner(`${m.emoji} 5 球任務解鎖!`, `決定挑戰：${m.title}`);
     } else {
-      state.fx.push({x: it.x, y: CFG.FRONT_EDGE_Y - 14, txt:`🔮 任務球 ${state.ballProg}/5!`, col:'#ffd977', t:1.2});
+      state.fx.push({x: it.x, y: CFG.FRONT_EDGE_Y - 14, txt:`${QUEST_META[bCol].emoji} 任務球 ${state.ballQueue.length}/5!`, col:'#ffd977', t:1.2});
     }
     saveProgress();
   } else if (it.type === 'card') {
@@ -1598,15 +1701,23 @@ function renderHUD() {
   document.getElementById('uiBase').textContent = state.base;
   document.getElementById('uiRes').textContent = state.reserve;
   document.getElementById('uiTimer').textContent = state.base < CFG.BASE_MAX ? `${Math.ceil(CFG.REFILL_SEC - state.refillAcc)}s` : '滿';
-  document.getElementById('uiBalls').textContent = state.ballProg;
+  document.getElementById('uiBalls').textContent = state.ballQueue.length;
   document.querySelectorAll('#uiPips .pip').forEach((el, i) => {
-    el.className = 'pip' + (i < state.ballProg ? ' on' : '');
-    el.textContent = i < state.ballProg ? '★' : (i + 1);
+    const col = state.ballQueue[i];
+    el.className = 'pip' + (col ? ` on ${col}` : '');
+    el.textContent = col ? '★' : (i + 1);
   });
 
   const bQ = document.getElementById('bQuest');
-  document.getElementById('cntQuest').textContent = state.savedQuests;
-  bQ.className = 'badge' + (state.savedQuests ? ' pulse' : ' empty');
+  const qCnt = state.questQueue.length;
+  document.getElementById('cntQuest').textContent = qCnt;
+  bQ.className = 'badge' + (qCnt ? ' pulse' : ' empty');
+  const nextQ = state.questQueue[0];
+  const qMeta = QUEST_META[nextQ];
+  const qImg = bQ.querySelector('.ic img');
+  const qSm = bQ.querySelector('small');
+  if (qImg) qImg.src = qMeta ? qMeta.img : 'sprites/lucky_cat.png?v=5.2';
+  if (qSm) qSm.textContent = qMeta ? `${qMeta.emoji}${qMeta.short}` : '5球任務';
   const bM = document.getElementById('bMini');
   document.getElementById('cntMini').textContent = state.savedMinis;
   bM.className = 'badge' + (state.savedMinis ? ' pulse' : ' empty');
@@ -1665,38 +1776,83 @@ document.getElementById('btnSlap').onclick = () => {
 };
 document.getElementById('btnAuto').onclick = () => { initAudio(); state.autoPour = !state.autoPour; renderHUD(); };
 
-// === 5-BALL QUEST MODAL (TIGHTER PAYOUTS) ===
-const QUEST_VIEWS = ['questPickView','questRouletteView','questBattleView','questChainView'];
+// === COLOUR-ROUTED 5-BALL 3-STAGE QUEST MODAL ===
+const QUEST_VIEWS = ['questIntroView','questRouletteView','questBattleView','questChainView','questDigView'];
+let activeQuestColor = 'gold';
 function showQuestView(id) {
   QUEST_VIEWS.forEach(v => document.getElementById(v).style.display = (v === id ? 'block' : 'none'));
 }
+function cancelAllQuestLoops() {
+  cancelBattleLoop();
+  cancelDigLoops();
+}
+function launchQuestByColor(col) {
+  activeQuestColor = col;
+  if (col === 'red') startBattleMode();
+  else if (col === 'blue') startRouletteMode();
+  else if (col === 'green') startChainMode();
+  else startDigMode();
+}
 function openQuestModal() {
-  if (state.savedQuests <= 0) return;
-  showQuestView('questPickView');
+  if (state.questQueue.length <= 0) return;
+  cancelAllQuestLoops();
+  const col = state.questQueue[0];
+  const m = QUEST_META[col] || QUEST_META.gold;
+  activeQuestColor = col;
+  document.getElementById('qIntroImg').src = m.img;
+  document.getElementById('qIntroTitle').textContent = m.title;
+  document.getElementById('qIntroDesc').textContent = m.desc;
+  showQuestView('questIntroView');
   document.getElementById('mQuest').classList.add('open');
 }
 document.getElementById('bQuest').onclick = openQuestModal;
+document.getElementById('btnStartQuest').onclick = () => {
+  const col = state.questQueue.shift() || activeQuestColor || 'gold';
+  renderHUD(); saveProgress();
+  launchQuestByColor(col);
+};
 document.getElementById('btnQuestLater').onclick = () => {
-  cancelBattleLoop();
+  cancelAllQuestLoops();
   document.getElementById('mQuest').classList.remove('open');
 };
 
-// --- MODE 1: 12-POCKET ROULETTE (+5 to +15) ---
-const R1_SLICES = [
-  {lb:'JP +15', val:15, col:'#c8553d', txt:'#fff4d6'},
-  {lb:'+5',     val:5,  col:'#f4e6cc', txt:'#3d2616'},
-  {lb:'+8',     val:8,  col:'#8fb08c', txt:'#1e140d'},
-  {lb:'BIG +12',val:12, col:'#e9b23f', txt:'#3d2616'},
-  {lb:'+5',     val:5,  col:'#f4e6cc', txt:'#3d2616'},
-  {lb:'欄+8',   val:8,  wall:true, col:'#7aa8c7', txt:'#142533'},
-  {lb:'JP +15', val:15, col:'#c8553d', txt:'#fff4d6'},
-  {lb:'+8',     val:8,  col:'#8fb08c', txt:'#1e140d'},
-  {lb:'+5',     val:5,  col:'#f4e6cc', txt:'#3d2616'},
-  {lb:'BIG +12',val:12, col:'#e9b23f', txt:'#3d2616'},
-  {lb:'+8',     val:8,  col:'#8fb08c', txt:'#1e140d'},
-  {lb:'欄+8',   val:8,  wall:true, col:'#7aa8c7', txt:'#142533'}
-];
-let r1Angle = 0, r1Win = null, r1Led = 0, r1Spinning = false;
+// --- MODE 1 (BLUE): 3-STAGE ROULETTE ---
+const R1_WHEELS = {
+  1: [
+    {lb:'UP! 第2關', up:true, val:4, col:'#3498db', txt:'#fff'},
+    {lb:'+5',        val:5, col:'#f4e6cc', txt:'#3d2616'},
+    {lb:'UP! 第2關', up:true, val:4, col:'#3498db', txt:'#fff'},
+    {lb:'+7',        val:7, col:'#8fb08c', txt:'#1e140d'},
+    {lb:'UP! 第2關', up:true, val:4, col:'#3498db', txt:'#fff'},
+    {lb:'+5',        val:5, col:'#f4e6cc', txt:'#3d2616'},
+    {lb:'UP! 第2關', up:true, val:4, col:'#3498db', txt:'#fff'},
+    {lb:'欄+6',      val:6, wall:true, col:'#7aa8c7', txt:'#142533'},
+    {lb:'UP! 第2關', up:true, val:4, col:'#3498db', txt:'#fff'},
+    {lb:'+7',        val:7, col:'#8fb08c', txt:'#1e140d'},
+    {lb:'UP! 第2關', up:true, val:4, col:'#3498db', txt:'#fff'},
+    {lb:'+5',        val:5, col:'#f4e6cc', txt:'#3d2616'}
+  ],
+  2: [
+    {lb:'UP! JP輪', up:true, val:8, col:'#c8553d', txt:'#fff4d6'},
+    {lb:'+10',      val:10, col:'#f4e6cc', txt:'#3d2616'},
+    {lb:'UP! JP輪', up:true, val:8, col:'#c8553d', txt:'#fff4d6'},
+    {lb:'彩球+8',   val:8, ball:true, col:'#e9b23f', txt:'#3d2616'},
+    {lb:'UP! JP輪', up:true, val:8, col:'#c8553d', txt:'#fff4d6'},
+    {lb:'+10',      val:10, col:'#f4e6cc', txt:'#3d2616'},
+    {lb:'UP! JP輪', up:true, val:8, col:'#c8553d', txt:'#fff4d6'},
+    {lb:'欄+10',    val:10, wall:true, col:'#7aa8c7', txt:'#142533'}
+  ],
+  3: [
+    {lb:'+15',         val:15, col:'#f4e6cc', txt:'#3d2616'},
+    {lb:'+20',         val:20, col:'#8fb08c', txt:'#1e140d'},
+    {lb:'欄+22',       val:22, wall:true, col:'#7aa8c7', txt:'#142533'},
+    {lb:'+15',         val:15, col:'#f4e6cc', txt:'#3d2616'},
+    {lb:'+20',         val:20, col:'#e9b23f', txt:'#3d2616'},
+    {lb:'👑JP+30+寶物', val:30, treasure:true, col:'#c8553d', txt:'#fff4d6'}
+  ]
+};
+let r1Stage = 1, r1Bank = 0, r1Wall = false, r1Ball = false, r1Treasure = false;
+let r1Angle = 0, r1Led = 0, r1Spinning = false;
 function drawWheelCanvas(canvasId, slices, angle, ledPhase) {
   const c = document.getElementById(canvasId), g = c.getContext('2d');
   const cx = 127, cy = 127, rad = 110, n = slices.length, step = (Math.PI * 2) / n;
@@ -1715,39 +1871,40 @@ function drawWheelCanvas(canvasId, slices, angle, ledPhase) {
     g.save();
     g.translate(cx, cy); g.rotate(a0 + step / 2);
     g.fillStyle = slices[i].txt;
-    g.font = '900 11.5px "PingFang HK",sans-serif'; g.textAlign = 'right'; g.textBaseline = 'middle';
-    g.fillText(slices[i].lb, rad - 10, 0);
+    g.font = '900 10.5px "PingFang HK",sans-serif'; g.textAlign = 'right'; g.textBaseline = 'middle';
+    g.fillText(slices[i].lb, rad - 9, 0);
     g.restore();
   }
 }
 function startRouletteMode() {
   initAudio();
-  state.savedQuests = Math.max(0, state.savedQuests - 1);
-  renderHUD();
-  r1Win = null; r1Spinning = false;
-  document.getElementById('wResText').textContent = '準備好未？撳掣轉轉轉！';
+  r1Stage = 1; r1Bank = 0; r1Wall = false; r1Ball = false; r1Treasure = false; r1Spinning = false;
+  document.getElementById('rStageTxt').textContent = '第 1 / 3 關 (入門輪)';
+  document.getElementById('rBankTxt').textContent = '已袋獎金: 0 銀';
+  document.getElementById('wResText').textContent = '停中「UP!」即升下一關，獎池越疊越大！';
+  document.getElementById('btnSpinRoulette').textContent = '🔥 轉第 1 關！';
   document.getElementById('btnSpinRoulette').style.display = 'block';
   document.getElementById('btnSpinRoulette').disabled = false;
   document.getElementById('btnRouletteDone').style.display = 'none';
-  drawWheelCanvas('qWheel', R1_SLICES, r1Angle, r1Led);
+  drawWheelCanvas('qWheel', R1_WHEELS[1], r1Angle, r1Led);
   showQuestView('questRouletteView');
 }
-document.getElementById('qOpt1').onclick = startRouletteMode;
 document.getElementById('btnSpinRoulette').onclick = () => {
   if (r1Spinning) return;
   initAudio(); r1Spinning = true;
   document.getElementById('btnSpinRoulette').disabled = true;
   document.getElementById('wResText').textContent = '轉動中… 心跳加速！';
-  const startA = r1Angle, n = R1_SLICES.length, step = (Math.PI * 2) / n;
+  const slices = R1_WHEELS[r1Stage];
+  const startA = r1Angle, n = slices.length, step = (Math.PI * 2) / n;
   const targetIdx = Math.floor(Math.random() * n);
   const targetMod = (Math.PI * 2 - (targetIdx + 0.5) * step + Math.PI * 2) % (Math.PI * 2);
   const curMod = ((startA % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-  const delta = 6 * Math.PI * 2 + ((targetMod - curMod + Math.PI * 2) % (Math.PI * 2));
-  const t0 = performance.now(), dur = 4200;
+  const delta = 5 * Math.PI * 2 + ((targetMod - curMod + Math.PI * 2) % (Math.PI * 2));
+  const t0 = performance.now(), dur = 3200;
   let lastPeg = Math.floor(startA / step);
   function anim(now) {
     const t = Math.min(1, (now - t0) / dur);
-    r1Angle = startA + delta * (1 - Math.pow(1 - t, 4));
+    r1Angle = startA + delta * (1 - Math.pow(1 - t, 3.8));
     const peg = Math.floor(r1Angle / step);
     if (peg !== lastPeg) {
       lastPeg = peg; r1Led++; playPegTick();
@@ -1755,50 +1912,76 @@ document.getElementById('btnSpinRoulette').onclick = () => {
       ptr.style.transform = 'translateX(-50%) rotate(-18deg)';
       setTimeout(() => { ptr.style.transform = 'translateX(-50%) rotate(0deg)'; }, 55);
     }
-    drawWheelCanvas('qWheel', R1_SLICES, r1Angle, r1Led);
+    drawWheelCanvas('qWheel', slices, r1Angle, r1Led);
     if (t < 1) requestAnimationFrame(anim);
     else {
-      r1Spinning = false; r1Win = R1_SLICES[targetIdx]; playFanfare();
-      document.getElementById('wResText').textContent = `🎉 停中【${r1Win.lb}】！${r1Win.wall ? '送 10 秒防漏側欄 ＋ ' : ''}爆出 ${r1Win.val} 銀仔！`;
-      document.getElementById('btnSpinRoulette').style.display = 'none';
-      document.getElementById('btnRouletteDone').style.display = 'block';
+      r1Spinning = false;
+      const win = slices[targetIdx];
+      r1Bank += win.val;
+      if (win.wall) r1Wall = true;
+      if (win.ball) r1Ball = true;
+      if (win.treasure) r1Treasure = true;
+      playFanfare();
+      document.getElementById('rBankTxt').textContent = `已袋獎金: ${r1Bank} 銀`;
+      if (win.up && r1Stage < 3) {
+        r1Stage++;
+        const lbl = r1Stage === 2 ? '第 2 / 3 關 (進階輪)' : '第 3 / 3 關 (貓爪 JP 輪)';
+        document.getElementById('rStageTxt').textContent = lbl;
+        document.getElementById('wResText').textContent = `✨ 升級！已袋 ${r1Bank} 銀，繼續挑戰第 ${r1Stage} 關！`;
+        document.getElementById('btnSpinRoulette').textContent = `🔥 轉第 ${r1Stage} 關！`;
+        document.getElementById('btnSpinRoulette').disabled = false;
+        drawWheelCanvas('qWheel', R1_WHEELS[r1Stage], r1Angle, r1Led);
+      } else {
+        document.getElementById('wResText').textContent = `🎉 停中【${win.lb}】！總共贏咗 ${r1Bank} 銀仔${r1Wall ? ' ＋ 防漏側欄' : ''}${r1Ball ? ' ＋ 彩球' : ''}${r1Treasure ? ' ＋ 寶物' : ''}！`;
+        document.getElementById('btnSpinRoulette').style.display = 'none';
+        document.getElementById('btnRouletteDone').style.display = 'block';
+      }
     }
   }
   requestAnimationFrame(anim);
 };
 document.getElementById('btnRouletteDone').onclick = () => {
   document.getElementById('mQuest').classList.remove('open');
-  if (r1Win) {
-    if (r1Win.wall) state.wallTimer = Math.max(state.wallTimer, 10);
-    triggerCoinShower(r1Win.val, `輪盤停中 ${r1Win.lb}！`);
-  }
+  if (r1Wall) state.wallTimer = Math.max(state.wallTimer, 10);
+  if (r1Ball) state.ballShowerQueue++;
+  if (r1Treasure) spawnCardOnTable();
+  triggerCoinShower(r1Bank, '招財輪盤大豐收！');
   saveProgress(); renderHUD();
 };
 
-// --- MODE 2: FIGHTING CONRAD BATTLE (+12 win, +2/+3/+5 per swing) ---
-let bHp = 3, bSwings = 3, bTotalWin = 0, bNeedle = 0.5, bDir = 1, bAnim = null, bActive = false;
+// --- MODE 2 (RED): FIGHTING CONRAD 3-STAGE HUNT ---
+const BATTLE_STAGES = [
+  {stage:1, name:'小玩具鼠', hp:2, swings:3, speed:0.019, clearBank:5, scale:0.86, filter:'sepia(0.6) saturate(2.5) hue-rotate(-10deg) drop-shadow(0 4px 0 #140b06)'},
+  {stage:2, name:'發條大肥鼠', hp:3, swings:3, speed:0.025, clearBank:9, scale:1.05, filter:'sepia(1) saturate(4.5) hue-rotate(5deg) brightness(1.1) drop-shadow(0 4px 0 #140b06)'},
+  {stage:3, name:'👑 黃金鼠王 BOSS', hp:4, swings:4, speed:0.031, clearBank:16, scale:1.25, filter:'sepia(1) saturate(6) hue-rotate(15deg) brightness(1.2) drop-shadow(0 0 10px #ffd977)'}
+];
+let bStage = 1, bHp = 2, bSwings = 3, bBank = 0, bNeedle = 0.5, bDir = 1, bAnim = null, bActive = false, bClearedAll = false;
 function cancelBattleLoop() { bActive = false; cancelAnimationFrame(bAnim); }
-function startBattleMode() {
-  initAudio();
-  state.savedQuests = Math.max(0, state.savedQuests - 1);
-  renderHUD();
-  bHp = 3; bSwings = 3; bTotalWin = 0; bNeedle = 0.15; bDir = 1; bActive = true;
+function startBattleStage(st) {
+  cancelBattleLoop();
+  const cfg = BATTLE_STAGES[st - 1];
+  bStage = st; bHp = cfg.hp; bSwings = cfg.swings; bNeedle = 0.15; bDir = 1; bActive = true;
   const unlocked = TREASURES.filter(t => state.unlockedCards[t.id]);
   const bonusPct = unlocked.length * 5;
   const okW = Math.min(62, 34 + bonusPct), goldW = Math.min(24, 12 + Math.floor(bonusPct / 2));
   document.getElementById('bZoneOk').style.cssText = `left:${50 - okW/2}%;width:${okW}%`;
   document.getElementById('bZoneGold').style.cssText = `left:${50 - goldW/2}%;width:${goldW}%`;
+  document.getElementById('bStageTxt').textContent = `第 ${st} / 3 關：${cfg.name}`;
+  document.getElementById('bBankTxt').textContent = `已袋獎金: ${bBank} 銀`;
   document.getElementById('bSubTxt').textContent = `寶物加持: ${unlocked.length} 件 (勝利區 +${bonusPct}% 寬度！)`;
   document.getElementById('bCheers').innerHTML = unlocked.map(t => `<img src="${t.img}" title="${t.name}">`).join('') || '<span style="font-size:10px;color:#d9a45b">儲齊寶物可幫手拉闊勝利區！</span>';
+  const mEl = document.getElementById('bMouse');
+  mEl.style.transform = `scale(${cfg.scale})`;
+  mEl.style.filter = cfg.filter;
   document.getElementById('btnPawStrike').style.display = 'block';
   document.getElementById('btnPawStrike').disabled = false;
+  document.getElementById('btnBattleNext').style.display = 'none';
   document.getElementById('btnBattleDone').style.display = 'none';
-  document.getElementById('bResText').textContent = '睇準金區撳「貓爪出擊」！';
+  document.getElementById('bResText').textContent = `打贏過關即袋 +${cfg.clearBank} 銀！睇準金區出爪！`;
   updateBattleUI();
-  showQuestView('questBattleView');
   const tick = () => {
     if (!bActive) return;
-    bNeedle += bDir * 0.022;
+    bNeedle += bDir * cfg.speed;
     if (bNeedle >= 0.96) { bNeedle = 0.96; bDir = -1; }
     if (bNeedle <= 0.04) { bNeedle = 0.04; bDir = 1; }
     document.getElementById('bNeedle').style.left = `calc(${bNeedle * 100}% - 4px)`;
@@ -1806,11 +1989,19 @@ function startBattleMode() {
   };
   bAnim = requestAnimationFrame(tick);
 }
-function updateBattleUI() {
-  document.getElementById('bSwingTxt').textContent = `剩餘出爪: ${bSwings} 次`;
-  document.querySelectorAll('#bHpPips .hp-pip').forEach((el, i) => el.className = 'hp-pip' + (i < bHp ? ' on' : ''));
+function startBattleMode() {
+  initAudio();
+  bBank = 0; bClearedAll = false;
+  startBattleStage(1);
+  showQuestView('questBattleView');
 }
-document.getElementById('qOpt2').onclick = startBattleMode;
+function updateBattleUI() {
+  const cfg = BATTLE_STAGES[bStage - 1];
+  document.getElementById('bSwingTxt').textContent = `剩餘出爪: ${bSwings} 次`;
+  const pips = document.getElementById('bHpPips');
+  pips.innerHTML = Array.from({length: cfg.hp}, (_, i) => `<div class="hp-pip${i < bHp ? ' on' : ''}"></div>`).join('');
+  document.getElementById('bBankTxt').textContent = `已袋獎金: ${bBank} 銀`;
+}
 document.getElementById('btnPawStrike').onclick = () => {
   if (!bActive || bSwings <= 0 || bHp <= 0) return;
   initAudio(); bSwings--;
@@ -1822,44 +2013,62 @@ document.getElementById('btnPawStrike').onclick = () => {
   cEl.classList.add('lunge'); setTimeout(() => cEl.classList.remove('lunge'), 180);
 
   if (dist <= goldHalf) {
-    bHp = Math.max(0, bHp - 2); bTotalWin += 5;
+    bHp = Math.max(0, bHp - 2); bBank += 2;
     mEl.classList.add('hit'); setTimeout(() => mEl.classList.remove('hit'), 200);
     playFanfare(); shakeCabinet();
-    document.getElementById('bResText').textContent = '💥 CRIT 暴擊！-2 HP (+5 銀仔)';
+    document.getElementById('bResText').textContent = '💥 CRIT 暴擊！-2 HP (+2 銀)';
   } else if (dist <= okHalf) {
-    bHp = Math.max(0, bHp - 1); bTotalWin += 3;
+    bHp = Math.max(0, bHp - 1); bBank += 1;
     mEl.classList.add('hit'); setTimeout(() => mEl.classList.remove('hit'), 180);
     playSlap();
-    document.getElementById('bResText').textContent = '🐾 HIT 命中！-1 HP (+3 銀仔)';
+    document.getElementById('bResText').textContent = '🐾 HIT 命中！-1 HP (+1 銀)';
   } else {
-    bTotalWin += 2; playCoinDrop();
-    document.getElementById('bResText').textContent = '🐭 老鼠閃開咗，執返 +2 安慰銀仔！';
+    playCoinDrop();
+    document.getElementById('bResText').textContent = '🐭 老鼠閃開咗，再接再厲！';
   }
   updateBattleUI();
   if (bHp <= 0 || bSwings <= 0) {
     cancelBattleLoop();
     document.getElementById('btnPawStrike').disabled = true;
     document.getElementById('btnPawStrike').style.display = 'none';
-    document.getElementById('btnBattleDone').style.display = 'block';
+    const cfg = BATTLE_STAGES[bStage - 1];
     if (bHp <= 0) {
-      bTotalWin = Math.max(bTotalWin, 12);
-      state.wallTimer = Math.max(state.wallTimer, 10);
+      bBank += cfg.clearBank;
       playFanfare();
-      document.getElementById('bResText').textContent = `🏆 打贏大金老鼠！+${bTotalWin} 銀仔瀑布 ＋ 10秒防漏側欄！`;
+      updateBattleUI();
+      if (bStage < 3) {
+        const nextCfg = BATTLE_STAGES[bStage];
+        document.getElementById('bResText').textContent = `🏆 打贏${cfg.name}！已袋 ${bBank} 銀！準備打第 ${bStage + 1} 關！`;
+        document.getElementById('btnBattleNext').textContent = `🔥 挑戰第 ${bStage + 1} 關：${nextCfg.name}`;
+        document.getElementById('btnBattleNext').style.display = 'block';
+      } else {
+        bClearedAll = true;
+        state.wallTimer = Math.max(state.wallTimer, 10);
+        spawnCardOnTable();
+        document.getElementById('bResText').textContent = `👑 全破黃金鼠王 BOSS！總袋 +${bBank} 銀 ＋ 10秒側欄 ＋ 寶物膠囊！`;
+        document.getElementById('btnBattleDone').style.display = 'block';
+      }
     } else {
-      document.getElementById('bResText').textContent = `😸 戰鬥結束！總共贏咗 +${bTotalWin} 銀仔雨！`;
+      bBank = Math.max(bBank, 2);
+      updateBattleUI();
+      document.getElementById('bResText').textContent = `😸 老鼠走咗～保留已贏到嘅 +${bBank} 銀仔瀑布！`;
+      document.getElementById('btnBattleDone').style.display = 'block';
     }
   }
+};
+document.getElementById('btnBattleNext').onclick = () => {
+  initAudio();
+  startBattleStage(bStage + 1);
 };
 document.getElementById('btnBattleDone').onclick = () => {
   cancelBattleLoop();
   document.getElementById('mQuest').classList.remove('open');
-  triggerCoinShower(bTotalWin, bHp <= 0 ? 'Conrad 狩猟大勝！' : 'Conrad 出爪支援！');
+  triggerCoinShower(bBank, bClearedAll ? 'Conrad 全破黃金鼠王!' : 'Conrad 狩猟勝利!');
   saveProgress(); renderHUD();
 };
 
-// --- MODE 3: 3-STAGE CHAIN WHEEL (+5 -> +10 -> +18 GRAND + 1 Ball) ---
-let cStage = 1, cBank = 0, cAngle = 0, cLed = 0, cSpinning = false, cGrantBall = false;
+// --- MODE 3 (GREEN): 3-STAGE CHAIN WHEEL (+5 -> +10 -> +20 GRAND + Ball + Treasure) ---
+let cStage = 1, cBank = 0, cAngle = 0, cLed = 0, cSpinning = false, cGrantBall = false, cGrantTreasure = false;
 function buildChainSlices(stage) {
   const nextCnt = stage === 1 ? 6 : (stage === 2 ? 5 : 4);
   const arr = [];
@@ -1879,9 +2088,7 @@ function buildChainSlices(stage) {
 }
 function startChainMode() {
   initAudio();
-  state.savedQuests = Math.max(0, state.savedQuests - 1);
-  renderHUD();
-  cStage = 1; cBank = 0; cSpinning = false; cGrantBall = false;
+  cStage = 1; cBank = 0; cSpinning = false; cGrantBall = false; cGrantTreasure = false;
   document.getElementById('cStageTxt').textContent = '第 1 / 3 關 (+5)';
   document.getElementById('cBankTxt').textContent = '累積獎池: 0 銀';
   document.getElementById('cResText').textContent = '停中「繼續!」即升下一關！';
@@ -1892,7 +2099,6 @@ function startChainMode() {
   drawWheelCanvas('cWheel', buildChainSlices(1), cAngle, cLed);
   showQuestView('questChainView');
 }
-document.getElementById('qOpt3').onclick = startChainMode;
 document.getElementById('btnSpinChain').onclick = () => {
   if (cSpinning) return;
   initAudio(); cSpinning = true;
@@ -1918,21 +2124,21 @@ document.getElementById('btnSpinChain').onclick = () => {
     if (t < 1) requestAnimationFrame(anim);
     else {
       cSpinning = false;
-      const win = slices[targetIdx], stagePayout = cStage === 1 ? 5 : (cStage === 2 ? 10 : 18);
+      const win = slices[targetIdx], stagePayout = cStage === 1 ? 5 : (cStage === 2 ? 10 : 20);
       if (win.next) {
         cBank = stagePayout;
         document.getElementById('cBankTxt').textContent = `累積獎池: ${cBank} 銀`;
         playFanfare();
         if (cStage < 3) {
           cStage++;
-          document.getElementById('cStageTxt').textContent = `第 ${cStage} / 3 關 (${cStage===2?'+10':'+18 GRAND'})`;
+          document.getElementById('cStageTxt').textContent = `第 ${cStage} / 3 關 (${cStage===2?'+10':'+20 GRAND'})`;
           document.getElementById('cResText').textContent = `✨ 過關！獎池升到 ${cBank} 銀！繼續挑戰第 ${cStage} 關！`;
           document.getElementById('btnSpinChain').textContent = `🔥 轉第 ${cStage} 關！`;
           document.getElementById('btnSpinChain').disabled = false;
           drawWheelCanvas('cWheel', buildChainSlices(cStage), cAngle, cLed);
         } else {
-          cGrantBall = true;
-          document.getElementById('cResText').textContent = `👑 GRAND TOWER!! 贏盡 18 銀仔 ＋ 送 1 粒新任務球！`;
+          cGrantBall = true; cGrantTreasure = true;
+          document.getElementById('cResText').textContent = `👑 GRAND TOWER!! 贏盡 20 銀仔 ＋ 任務球 ＋ 寶物！`;
           document.getElementById('btnSpinChain').style.display = 'none';
           document.getElementById('btnChainDone').style.display = 'block';
         }
@@ -1950,13 +2156,327 @@ document.getElementById('btnSpinChain').onclick = () => {
 document.getElementById('btnChainDone').onclick = () => {
   document.getElementById('mQuest').classList.remove('open');
   triggerCoinShower(cBank, '大連續轉轉轉派彩！');
-  if (cGrantBall) spawnBallOnTable();
+  if (cGrantBall) state.ballShowerQueue++;
+  if (cGrantTreasure) spawnCardOnTable();
   saveProgress(); renderHUD();
 };
 
-// === MINI-GAME a (15s, 6 RANDOM PAIRS FROM 22 HK CAFE DISHES, +5/PAIR) ===
+// --- MODE 4 (GOLD): REGIS DIG-BALL 3-STAGE GAME (Mario-inspired) ---
+const DIG_MULT_SLICES = [
+  {lb:'×2 進JP!', mult:2, col:'#e9b23f', txt:'#3d2616'},
+  {lb:'×1',       mult:1, col:'#f4e6cc', txt:'#3d2616'},
+  {lb:'×2 進JP!', mult:2, col:'#e9b23f', txt:'#3d2616'},
+  {lb:'×1',       mult:1, col:'#8fb08c', txt:'#1e140d'},
+  {lb:'×3 進JP!', mult:3, col:'#c8553d', txt:'#fff4d6'},
+  {lb:'×1',       mult:1, col:'#f4e6cc', txt:'#3d2616'},
+  {lb:'×2 進JP!', mult:2, col:'#e9b23f', txt:'#3d2616'},
+  {lb:'×0 安慰',  mult:0, col:'#7aa8c7', txt:'#142533'}
+];
+let dStage = 1, dScooped = 0, dBallsToDrop = 0, dBonusCoins = 0, dGrantTreasure = false;
+let dMiniBalls = [], dClawX = 148, dClawDir = 1, dClawPhase = 'sweep', dClawY = 30, dClawCaught = [];
+let dScoopAnim = null, dScoopActive = false;
+let dWheelAngle = 0, dWheelLed = 0, dWheelSpinning = false;
+let dPegAnim = null, dPegActive = false, dPegBall = null, dPegPhase = 'aim', dPegAimX = 148, dPegAimDir = 1;
+
+function cancelDigLoops() {
+  dScoopActive = false; cancelAnimationFrame(dScoopAnim);
+  dPegActive = false; cancelAnimationFrame(dPegAnim);
+}
+function showDigStageBox(n) {
+  [1,2,3].forEach(i => document.getElementById(`dStage${i}Box`).style.display = (i === n ? 'block' : 'none'));
+}
+function startDigMode(skipSweep = false) {
+  initAudio();
+  cancelDigLoops();
+  dStage = 1; dScooped = 0; dBallsToDrop = 0; dBonusCoins = 0; dGrantTreasure = false;
+  dClawX = 148; dClawDir = 1; dClawPhase = 'sweep'; dClawY = 30; dClawCaught = [];
+  dMiniBalls = [];
+  const centers = [64 + Math.random()*24, 148 + (Math.random()-0.5)*20, 218 + Math.random()*20];
+  for (let i = 0; i < 20; i++) {
+    const c = centers[i % centers.length];
+    dMiniBalls.push({
+      x: Math.max(22, Math.min(274, c + (Math.random() - 0.5) * 44)),
+      y: 112 + Math.random() * 44,
+      key: BALL_KEYS[i % 4],
+      col: {red:'#e74c3c', gold:'#e9b23f', blue:'#3498db', green:'#2ecc71'}[BALL_KEYS[i % 4]],
+      caught: false
+    });
+  }
+  document.getElementById('dStageTxt').textContent = '第 1 / 3 關：爪鏟挖波';
+  document.getElementById('dBankTxt').textContent = '已挖: 0 波';
+  document.getElementById('dResText').textContent = '睇準最多波波嗰堆撳「落鏟挖波」！';
+  document.getElementById('btnDigDrop').style.display = 'block';
+  document.getElementById('btnDigDrop').disabled = false;
+  document.getElementById('btnDigNext').style.display = 'none';
+  document.getElementById('btnDigDone').style.display = 'none';
+  showDigStageBox(1);
+  showQuestView('questDigView');
+  drawDigScoop();
+  if (!skipSweep) {
+    dScoopActive = true;
+    const tick = () => {
+      if (!dScoopActive) return;
+      if (dClawPhase === 'sweep') {
+        dClawX += dClawDir * 2.5;
+        if (dClawX >= 262) { dClawX = 262; dClawDir = -1; }
+        if (dClawX <= 34) { dClawX = 34; dClawDir = 1; }
+      } else if (dClawPhase === 'down') {
+        dClawY += 5.5;
+        if (dClawY >= 122) {
+          dClawY = 122;
+          dClawCaught = [];
+          const sorted = [...dMiniBalls].filter(b => !b.caught)
+            .map(b => ({b, d: Math.hypot(b.x - dClawX, b.y - 134)}))
+            .filter(o => o.d <= 39)
+            .sort((a, b) => a.d - b.d)
+            .slice(0, 5);
+          sorted.forEach(o => { o.b.caught = true; dClawCaught.push(o.b); });
+          dScooped = dClawCaught.length;
+          playCoinWin(dScooped);
+          dClawPhase = 'up';
+        }
+      } else if (dClawPhase === 'up') {
+        dClawY -= 4.2;
+        dClawCaught.forEach((b, idx) => {
+          b.x = dClawX + (idx - (dClawCaught.length - 1) / 2) * 10;
+          b.y = dClawY + 20;
+        });
+        if (dClawY <= 34) {
+          dClawY = 34; dClawPhase = 'done'; dScoopActive = false;
+          document.getElementById('dBankTxt').textContent = `已挖: ${dScooped} 波`;
+          if (dScooped === 0) {
+            dBonusCoins = 3;
+            document.getElementById('dResText').textContent = '🐾 差少少夾空咗～送你 +3 安慰銀仔！';
+            document.getElementById('btnDigDone').textContent = '領取 +3 安慰銀仔！';
+            document.getElementById('btnDigDone').style.display = 'block';
+          } else {
+            playFanfare();
+            document.getElementById('dResText').textContent = `🎉 一鏟挖到 ${dScooped} 粒彩球！去第 2 關轉倍數！`;
+            document.getElementById('btnDigNext').textContent = '🎡 進入第 2 關：倍率輪盤！';
+            document.getElementById('btnDigNext').style.display = 'block';
+          }
+        }
+      }
+      drawDigScoop();
+      if (dScoopActive) dScoopAnim = requestAnimationFrame(tick);
+    };
+    dScoopAnim = requestAnimationFrame(tick);
+  }
+}
+function drawDigScoop() {
+  const c = document.getElementById('dScoop'), g = c.getContext('2d');
+  g.clearRect(0, 0, 296, 176);
+  const bg = g.createLinearGradient(0, 0, 0, 176);
+  bg.addColorStop(0, '#2a190f'); bg.addColorStop(0.58, '#2b4735'); bg.addColorStop(1, '#3b6149');
+  g.fillStyle = bg; g.fillRect(0, 0, 296, 176);
+  // Top rail
+  g.fillStyle = '#8a5a35'; g.fillRect(0, 10, 296, 8);
+  g.fillStyle = '#e9b23f'; g.fillRect(0, 16, 296, 2);
+  // Pit tray
+  g.fillStyle = 'rgba(0,0,0,0.32)';
+  g.beginPath(); g.roundRect(14, 102, 268, 62, 12); g.fill();
+  g.strokeStyle = '#d9a45b'; g.lineWidth = 2; g.stroke();
+  // Mini balls
+  for (const b of dMiniBalls) {
+    const im = SPR['ball_' + b.key];
+    if (im && im.complete && im.naturalWidth > 0) g.drawImage(im, b.x - 13, b.y - 13, 26, 26);
+    else {
+      g.fillStyle = b.col; g.beginPath(); g.arc(b.x, b.y, 11, 0, Math.PI*2); g.fill();
+      g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.stroke();
+    }
+  }
+  // Regis Paw Claw
+  g.strokeStyle = '#cbd5e1'; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(dClawX, 18); g.lineTo(dClawX, dClawY); g.stroke();
+  g.fillStyle = '#f4e6cc'; g.strokeStyle = '#3d2616'; g.lineWidth = 2.2;
+  g.beginPath(); g.roundRect(dClawX - 18, dClawY - 4, 36, 18, 7); g.fill(); g.stroke();
+  // Claw scoop arms
+  const spread = dClawPhase === 'up' || dClawPhase === 'done' ? 14 : 26;
+  g.strokeStyle = '#dbe5ef'; g.lineWidth = 4; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(dClawX - 14, dClawY + 12); g.lineTo(dClawX - spread, dClawY + 26); g.lineTo(dClawX - 6, dClawY + 34); g.stroke();
+  g.beginPath(); g.moveTo(dClawX + 14, dClawY + 12); g.lineTo(dClawX + spread, dClawY + 26); g.lineTo(dClawX + 6, dClawY + 34); g.stroke();
+}
+document.getElementById('btnDigDrop').onclick = () => {
+  if (!dScoopActive || dClawPhase !== 'sweep') return;
+  initAudio();
+  dClawPhase = 'down';
+  document.getElementById('btnDigDrop').disabled = true;
+  document.getElementById('btnDigDrop').style.display = 'none';
+};
+document.getElementById('btnDigNext').onclick = () => {
+  initAudio();
+  document.getElementById('btnDigNext').style.display = 'none';
+  if (dStage === 1) {
+    dStage = 2;
+    document.getElementById('dStageTxt').textContent = '第 2 / 3 關：倍率輪盤';
+    document.getElementById('dBankTxt').textContent = `${dScooped} 粒 × ?`;
+    document.getElementById('dResText').textContent = '轉出 ×0~×3 倍！×2 或以上即進 JP 關！';
+    document.getElementById('btnDigSpin').style.display = 'block';
+    document.getElementById('btnDigSpin').disabled = false;
+    showDigStageBox(2);
+    drawWheelCanvas('dWheel', DIG_MULT_SLICES, dWheelAngle, dWheelLed);
+  } else if (dStage === 2) {
+    startDigStage3();
+  }
+};
+document.getElementById('btnDigSpin').onclick = () => {
+  if (dWheelSpinning) return;
+  initAudio(); dWheelSpinning = true;
+  document.getElementById('btnDigSpin').disabled = true;
+  const n = DIG_MULT_SLICES.length, step = (Math.PI * 2) / n, startA = dWheelAngle;
+  const targetIdx = Math.floor(Math.random() * n);
+  const targetMod = (Math.PI * 2 - (targetIdx + 0.5) * step + Math.PI * 2) % (Math.PI * 2);
+  const curMod = ((startA % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+  const delta = 5 * Math.PI * 2 + ((targetMod - curMod + Math.PI * 2) % (Math.PI * 2));
+  const t0 = performance.now(), dur = 2600;
+  let lastPeg = Math.floor(startA / step);
+  function anim(now) {
+    const t = Math.min(1, (now - t0) / dur);
+    dWheelAngle = startA + delta * (1 - Math.pow(1 - t, 3.8));
+    const peg = Math.floor(dWheelAngle / step);
+    if (peg !== lastPeg) {
+      lastPeg = peg; dWheelLed++; playPegTick();
+      const ptr = document.getElementById('dPtr');
+      ptr.style.transform = 'translateX(-50%) rotate(-18deg)';
+      setTimeout(() => { ptr.style.transform = 'translateX(-50%) rotate(0deg)'; }, 55);
+    }
+    drawWheelCanvas('dWheel', DIG_MULT_SLICES, dWheelAngle, dWheelLed);
+    if (t < 1) requestAnimationFrame(anim);
+    else {
+      dWheelSpinning = false;
+      const win = DIG_MULT_SLICES[targetIdx];
+      const raw = dScooped * win.mult;
+      dBallsToDrop = Math.min(9, raw);
+      const overflowCoins = Math.max(0, raw - 9) * 3;
+      if (win.mult === 0) {
+        dBonusCoins = 4;
+        document.getElementById('dBankTxt').textContent = '×0 安慰 +4 銀';
+        document.getElementById('dResText').textContent = '😅 轉中 ×0！送返 +4 安慰銀仔！';
+        document.getElementById('btnDigDone').textContent = '領取 +4 安慰銀仔！';
+        document.getElementById('btnDigDone').style.display = 'block';
+      } else {
+        playFanfare();
+        dBonusCoins = overflowCoins;
+        document.getElementById('dBankTxt').textContent = `${dScooped}×${win.mult} = ${dBallsToDrop} 彩球`;
+        if (win.mult >= 2) {
+          document.getElementById('dResText').textContent = `🔥 轉中 ×${win.mult}！袋定 ${dBallsToDrop} 粒彩球，仲可以衝第 3 關 JP！`;
+          document.getElementById('btnDigNext').textContent = '👑 進入第 3 關：JP 掉球挑戰！';
+          document.getElementById('btnDigNext').style.display = 'block';
+        } else {
+          document.getElementById('dResText').textContent = `🎉 轉中 ×1！將會有 ${dBallsToDrop} 粒彩球跌落台面！`;
+          document.getElementById('btnDigDone').textContent = `領取 ${dBallsToDrop} 粒彩球！`;
+          document.getElementById('btnDigDone').style.display = 'block';
+        }
+      }
+    }
+  }
+  requestAnimationFrame(anim);
+};
+function startDigStage3() {
+  dStage = 3; dPegPhase = 'aim'; dPegAimX = 148; dPegAimDir = 1; dPegBall = null;
+  document.getElementById('dStageTxt').textContent = '第 3 / 3 關：JP 掉球';
+  document.getElementById('dResText').textContent = '撳「放下 JP 球」跌落中間皇冠洞即爆大獎！';
+  document.getElementById('btnDigPegDrop').style.display = 'block';
+  document.getElementById('btnDigPegDrop').disabled = false;
+  showDigStageBox(3);
+  const pegs = [];
+  for (let row = 0; row < 4; row++) {
+    const cnt = row % 2 === 0 ? 5 : 4;
+    const startX = row % 2 === 0 ? 58 : 82;
+    for (let col = 0; col < cnt; col++) pegs.push({x: startX + col * 45, y: 42 + row * 24});
+  }
+  const pockets = [
+    {lb:'+6銀',  coins:6,  col:'#8fb08c'},
+    {lb:'+10銀', coins:10, col:'#e9b23f'},
+    {lb:'JP+20', coins:20, jp:true, col:'#c8553d'},
+    {lb:'+10銀', coins:10, col:'#e9b23f'},
+    {lb:'+6銀',  coins:6,  col:'#8fb08c'}
+  ];
+  dPegActive = true;
+  const tick = () => {
+    if (!dPegActive) return;
+    if (dPegPhase === 'aim') {
+      dPegAimX += dPegAimDir * 2.6;
+      if (dPegAimX >= 256) { dPegAimX = 256; dPegAimDir = -1; }
+      if (dPegAimX <= 40) { dPegAimX = 40; dPegAimDir = 1; }
+    } else if (dPegPhase === 'drop' && dPegBall) {
+      dPegBall.vy += 0.24;
+      dPegBall.x += dPegBall.vx;
+      dPegBall.y += dPegBall.vy;
+      if (dPegBall.x < 16) { dPegBall.x = 16; dPegBall.vx = Math.abs(dPegBall.vx) * 0.8; }
+      if (dPegBall.x > 280) { dPegBall.x = 280; dPegBall.vx = -Math.abs(dPegBall.vx) * 0.8; }
+      for (const p of pegs) {
+        const dx = dPegBall.x - p.x, dy = dPegBall.y - p.y, dist = Math.hypot(dx, dy);
+        if (dist < 13 && dist > 0.01) {
+          const nx = dx / dist, ny = dy / dist;
+          dPegBall.x = p.x + nx * 13.5; dPegBall.y = p.y + ny * 13.5;
+          const dot = dPegBall.vx * nx + dPegBall.vy * ny;
+          dPegBall.vx = (dPegBall.vx - 1.65 * dot * nx) * 0.72 + (Math.random() - 0.5) * 0.6;
+          dPegBall.vy = Math.max(-1.5, (dPegBall.vy - 1.65 * dot * ny) * 0.72);
+          playPegTick();
+        }
+      }
+      if (dPegBall.y >= 146) {
+        dPegPhase = 'done'; dPegActive = false;
+        const idx = Math.max(0, Math.min(4, Math.floor(dPegBall.x / (296 / 5))));
+        const pk = pockets[idx];
+        dBonusCoins += pk.coins;
+        if (pk.jp) dGrantTreasure = true;
+        playFanfare();
+        document.getElementById('dResText').textContent = pk.jp
+          ? `👑 中正 JP 洞!! ${dBallsToDrop} 彩球 ＋ ${dBonusCoins} 銀仔 ＋ 寶物！`
+          : `🎉 跌入【${pk.lb}】洞！總計 ${dBallsToDrop} 彩球 ＋ ${dBonusCoins} 銀仔！`;
+        document.getElementById('btnDigDone').textContent = `領取 ${dBallsToDrop} 彩球 ＋ ${dBonusCoins} 銀！`;
+        document.getElementById('btnDigDone').style.display = 'block';
+      }
+    }
+    const c = document.getElementById('dPeg'), g = c.getContext('2d');
+    g.clearRect(0, 0, 296, 168);
+    g.fillStyle = '#203528'; g.fillRect(0, 0, 296, 168);
+    const pw = 296 / 5;
+    pockets.forEach((pk, i) => {
+      g.fillStyle = pk.col; g.fillRect(i * pw + 2, 134, pw - 4, 32);
+      g.strokeStyle = '#3d2616'; g.lineWidth = 2; g.strokeRect(i * pw + 2, 134, pw - 4, 32);
+      g.fillStyle = pk.jp ? '#fff4d6' : '#1e140d'; g.font = '900 10.5px "PingFang HK",sans-serif'; g.textAlign = 'center';
+      g.fillText(pk.lb, i * pw + pw / 2, 154);
+    });
+    for (const p of pegs) {
+      g.fillStyle = '#ffd977'; g.strokeStyle = '#3d2616'; g.lineWidth = 1.5;
+      g.beginPath(); g.arc(p.x, p.y, 4.5, 0, Math.PI*2); g.fill(); g.stroke();
+    }
+    const bx = dPegPhase === 'aim' ? dPegAimX : (dPegBall ? dPegBall.x : 148);
+    const by = dPegPhase === 'aim' ? 16 : (dPegBall ? dPegBall.y : 16);
+    const bIm = SPR.ball_gold;
+    if (bIm && bIm.complete && bIm.naturalWidth > 0) g.drawImage(bIm, bx - 10, by - 10, 20, 20);
+    else { g.fillStyle = '#ffd977'; g.beginPath(); g.arc(bx, by, 8, 0, Math.PI*2); g.fill(); }
+    if (dPegActive) dPegAnim = requestAnimationFrame(tick);
+  };
+  dPegAnim = requestAnimationFrame(tick);
+}
+document.getElementById('btnDigPegDrop').onclick = () => {
+  if (!dPegActive || dPegPhase !== 'aim') return;
+  initAudio();
+  dPegPhase = 'drop';
+  dPegBall = {x: dPegAimX, y: 16, vx: (Math.random() - 0.5) * 0.8, vy: 1.0};
+  document.getElementById('btnDigPegDrop').disabled = true;
+  document.getElementById('btnDigPegDrop').style.display = 'none';
+};
+document.getElementById('btnDigDone').onclick = () => {
+  cancelDigLoops();
+  document.getElementById('mQuest').classList.remove('open');
+  if (dBallsToDrop > 0) state.ballShowerQueue += dBallsToDrop;
+  if (dGrantTreasure) spawnCardOnTable();
+  if (dBonusCoins > 0) triggerCoinShower(dBonusCoins, dBallsToDrop > 0 ? `細妹挖中 ${dBallsToDrop} 彩球!` : '細妹挖波波安慰獎');
+  else if (dBallsToDrop > 0) {
+    showBanner('🟡 彩球傾瀉！', `推銀台即刻跌落 ${dBallsToDrop} 粒彩球！`);
+    playFanfare(); shakeCabinet();
+  }
+  saveProgress(); renderHUD();
+};
+
+// === MINI-GAME a (12s, 6 pairs) -> 28-CARD CAT-HEAD BONUS (30s) ===
 let mCards = [], mOpen = [], mPairs = 0, mSec = CFG.MINI_SEC, mInterval = null, mLock = false;
-let mCardEls = [], mSessionId = 0;
+let mCardEls = [], mSessionId = 0, mRound = 1, mBankedCoins = 0;
 
 function waitMiniImagesReady(msTimeout = 600) {
   const imgs = [...document.querySelectorAll('#mGrid img')];
@@ -1981,6 +2501,7 @@ function waitMiniImagesReady(msTimeout = 600) {
 function buildMiniGrid() {
   const g = document.getElementById('mGrid');
   g.innerHTML = '';
+  g.className = 'mgrid' + (mRound === 2 ? ' bonus' : '');
   mCardEls = mCards.map((c, i) => {
     const el = document.createElement('div');
     el.className = 'card' + (c.matched ? ' matched' : (c.flipped ? ' flip' : ''));
@@ -2001,14 +2522,15 @@ function buildMiniGrid() {
           playCoinWin(mPairs);
           updateMiniHeader();
           renderMiniGrid();
-          if (mPairs === 6) finishMini();
+          const target = mRound === 1 ? 6 : 14;
+          if (mPairs === target) finishMini();
         } else {
           setTimeout(() => {
             mCards[a].flipped = mCards[b].flipped = false;
             mOpen = [];
             mLock = false;
             renderMiniGrid();
-          }, 400);
+          }, 340);
         }
       }
     };
@@ -2017,15 +2539,25 @@ function buildMiniGrid() {
   });
 }
 
-function openMiniModal(skipTimer = false) {
-  if (state.savedMinis <= 0) return;
-  initAudio();
-  state.savedMinis--;
+function startMiniRound(round, skipTimer = false) {
   mSessionId++;
   const sid = mSessionId;
-  mPairs = 0; mSec = CFG.MINI_SEC; mOpen = []; mLock = false;
-  const picked6 = [...FOOD_PAIRS].sort(() => Math.random() - 0.5).slice(0, 6);
-  mCards = [...picked6, ...picked6].map((x, idx) => ({...x, uid: idx, matched: false, flipped: false})).sort(() => Math.random() - 0.5);
+  mRound = round;
+  mPairs = 0; mOpen = []; mLock = false;
+  if (round === 1) {
+    mBankedCoins = 0;
+    mSec = CFG.MINI_SEC;
+    const picked6 = [...FOOD_PAIRS].sort(() => Math.random() - 0.5).slice(0, 6);
+    mCards = [...picked6, ...picked6].map((x, idx) => ({...x, uid: idx, matched: false, flipped: false})).sort(() => Math.random() - 0.5);
+    document.getElementById('mTitle').textContent = '🃏 港式茶點配對 (12秒極速挑戰)';
+    document.getElementById('mSub').textContent = '12 秒內配晒 6 對，即解鎖 28 張朋友貓頭獎勵關！';
+  } else {
+    mSec = 30;
+    mCards = [...FRIEND_CATS, ...FRIEND_CATS].map((x, idx) => ({...x, uid: idx, matched: false, flipped: false})).sort(() => Math.random() - 0.5);
+    document.getElementById('mTitle').textContent = '🐱 朋友貓頭大配對 (28 張 · 30秒)';
+    document.getElementById('mSub').textContent = `已袋 +${mBankedCoins} 銀！每配中一對貓頭 +3 銀（全清再 +10）！`;
+  }
+  document.getElementById('btnMiniBonus').style.display = 'none';
   document.getElementById('btnMiniDone').style.display = 'none';
   buildMiniGrid();
   updateMiniHeader();
@@ -2040,10 +2572,22 @@ function openMiniModal(skipTimer = false) {
     mInterval = setInterval(() => { mSec--; updateMiniHeader(); if (mSec <= 0) finishMini(); }, 1000);
   });
 }
+
+function openMiniModal(skipTimer = false) {
+  if (state.savedMinis <= 0) return;
+  initAudio();
+  state.savedMinis--;
+  startMiniRound(1, skipTimer);
+}
+function calcMiniTotalReward() {
+  if (mRound === 1) return mPairs > 0 ? mPairs * 5 : 2;
+  return mBankedCoins + mPairs * 3 + (mPairs === 14 ? 10 : 0);
+}
 function updateMiniHeader() {
   document.getElementById('mTimer').textContent = mSec;
   document.getElementById('mPairs').textContent = mPairs;
-  document.getElementById('mReward').textContent = mPairs > 0 ? mPairs * 5 : 2;
+  document.getElementById('mTotalPairs').textContent = mRound === 1 ? 6 : 14;
+  document.getElementById('mReward').textContent = calcMiniTotalReward();
 }
 function renderMiniGrid() {
   mCards.forEach((c, i) => {
@@ -2053,12 +2597,28 @@ function renderMiniGrid() {
 }
 function finishMini() {
   clearInterval(mInterval); mLock = true;
-  const win = mPairs > 0 ? mPairs * 5 : 2;
-  const btn = document.getElementById('btnMiniDone');
-  btn.textContent = `領取 +${win} 銀仔（入儲備）`; btn.style.display = 'block';
+  if (mRound === 1 && mPairs === 6) {
+    mBankedCoins = 30;
+    playFanfare();
+    document.getElementById('mSub').textContent = '🎉 12秒過關成功！已袋 +30 銀，仲可以衝 28 張朋友貓頭獎勵關！';
+    document.getElementById('btnMiniBonus').style.display = 'block';
+    const btn = document.getElementById('btnMiniDone');
+    btn.textContent = '直接領取 +30 銀仔（入儲備）';
+    btn.style.display = 'block';
+  } else {
+    const win = calcMiniTotalReward();
+    if (mRound === 2 && mPairs === 14) playFanfare();
+    const btn = document.getElementById('btnMiniDone');
+    btn.textContent = `領取總共 +${win} 銀仔（入儲備）`;
+    btn.style.display = 'block';
+  }
 }
+document.getElementById('btnMiniBonus').onclick = () => {
+  initAudio();
+  startMiniRound(2, false);
+};
 document.getElementById('btnMiniDone').onclick = () => {
-  state.reserve += (mPairs > 0 ? mPairs * 5 : 2);
+  state.reserve += calcMiniTotalReward();
   document.getElementById('mMini').classList.remove('open');
   playFanfare(); saveProgress(); renderHUD();
 };
@@ -2115,7 +2675,11 @@ document.getElementById('togSpend').onclick = (e) => {
   e.target.textContent = state.spendReserveFirst ? '扣幣: 先扣儲備(Choco)' : '扣幣: 先扣基本20';
 };
 document.getElementById('btnShower').onclick = () => { initAudio(); triggerCoinShower(8, '測試銀仔瀑布！'); };
-document.getElementById('btnQuestNow').onclick = () => { state.savedQuests++; openQuestModal(); renderHUD(); };
+document.getElementById('btnTestRed').onclick = () => { state.questQueue.unshift('red'); openQuestModal(); renderHUD(); };
+document.getElementById('btnTestBlue').onclick = () => { state.questQueue.unshift('blue'); openQuestModal(); renderHUD(); };
+document.getElementById('btnTestGreen').onclick = () => { state.questQueue.unshift('green'); openQuestModal(); renderHUD(); };
+document.getElementById('btnTestGold').onclick = () => { state.questQueue.unshift('gold'); openQuestModal(); renderHUD(); };
+document.getElementById('btnTestMini').onclick = () => { state.savedMinis++; openMiniModal(false); renderHUD(); };
 
 // === MAIN LOOP ===
 let lastTs = performance.now();
@@ -2167,14 +2731,15 @@ if (qs.get('sim') === 'v5check') {
     pre.textContent = JSON.stringify(res, null, 2);
     document.body.appendChild(pre);
   });
-} else if (qs.get('shot') === 'v5main' || qs.get('shot') === 'v5mini') {
+} else if (['v5main','v5mini','v6dig','v6bonus'].includes(qs.get('shot'))) {
   state.unlockedCards = {cat_tree: 1, tart: 1};
   renderBook();
   for (let i = 0; i < 36 * 30; i++) {
     if (i % 34 === 0) dropCoinAt(80 + ((i * 29) % 260), true);
     stepPhysics(1 / 30);
   }
-  state.savedQuests = 1;
+  state.ballQueue = ['gold', 'red', 'gold', 'blue'];
+  state.questQueue = ['gold'];
   state.savedMinis = 1;
   state.items.push({type:'ball', tier:'lower', x:292, y:340, vx:0, vy:0, z:0, vz:0, r:CFG.BALL_R, ballKey:'blue', color:'#3498db', layer:0, dropping:false});
   state.items.push({type:'ball', tier:'lower', x:165, y:390, vx:0, vy:0, z:0, vz:0, r:CFG.BALL_R, ballKey:'gold', color:'#f1c40f', layer:0, dropping:false});
@@ -2183,6 +2748,15 @@ if (qs.get('sim') === 'v5check') {
     openMiniModal(true);
     clearInterval(mInterval);
     mCards[0].flipped = true; mCards[1].flipped = true;
+    renderMiniGrid();
+  } else if (qs.get('shot') === 'v6dig') {
+    document.getElementById('mQuest').classList.add('open');
+    startDigMode(true);
+  } else if (qs.get('shot') === 'v6bonus') {
+    mBankedCoins = 30;
+    startMiniRound(2, true);
+    mCards[0].flipped = true; mCards[1].flipped = true;
+    mCards[5].matched = true; mCards[6].matched = true;
     renderMiniGrid();
   }
 } else {
